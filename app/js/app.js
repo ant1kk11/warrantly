@@ -202,9 +202,9 @@ function demo() {
 /* =====================================================================
    Экраны
    ===================================================================== */
-let route = 'safe', filter = 'all', query = '', lastId = null, prevRoute = null, listScroll = 0;
+let route = 'home', filter = 'all', query = '', lastId = null, prevRoute = null, listScroll = 0;
 const view = $('#view');
-function readHash() { const h = location.hash.slice(1); route = /^[a-z0-9-]+$/i.test(h) ? h : 'safe'; }
+function readHash() { const h = location.hash.slice(1); route = /^[a-z0-9-]+$/i.test(h) ? h : 'home'; }
 function go(r, dir) { if (location.hash.slice(1) !== r) history.pushState(null, '', '#' + r); route = r; transition(dir); }
 function transition(dir) {
   const doc = document.documentElement;
@@ -216,30 +216,44 @@ function transition(dir) {
 addEventListener('popstate', () => { readHash(); transition(route.startsWith('item-') ? 'fwd' : 'back'); });
 
 const NAV = [
-  ['safe', 'i-safe', 'navSafe', 'navSafeShort'], ['timeline', 'i-time', 'navTimeline'], ['stats', 'i-stats', 'navStats', 'navStatsShort'],
-  ['profile', 'i-user', 'navProfile'], ['support', 'i-chat', 'navSupport'], ['help', 'i-book', 'navHelp'], ['settings', 'i-set', 'navSettings']
+  ['home', 'i-home', 'navHome'], ['safe', 'i-safe', 'navSafe', 'navSafeShort'], ['timeline', 'i-time', 'navTimeline'], ['stats', 'i-stats', 'navStats', 'navStatsShort'],
+  ['profile', 'i-user', 'navCabinet'], ['support', 'i-chat', 'navSupport'], ['help', 'i-book', 'navHelp'], ['settings', 'i-set', 'navSettings']
 ];
 const initials = n => (n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 function renderChrome() {
   document.documentElement.lang = G.lang;
   const soon = items.map(compute).filter(x => x.status === 'soon').length;
-  const navBtn = ([k, ic, lab], i) => `${i === 3 ? '<div class="rail-sep"></div>' : ''}<button class="nav" data-go="${k}"><svg><use href="#${ic}"/></svg>${t(lab)}${k === 'safe' && soon ? `<span class="badge">${soon}</span>` : ''}</button>`;
-  $('#rail').innerHTML = `<a class="brand" href="#safe"><svg><use href="#logo"/></svg>warrantly</a>
+  const navBtn = ([k, ic, lab], i) => `${i === 4 ? '<div class="rail-sep"></div>' : ''}<button class="nav" data-go="${k}"><svg><use href="#${ic}"/></svg>${t(lab)}${k === 'safe' && soon ? `<span class="badge">${soon}</span>` : ''}</button>`;
+  $('#rail').innerHTML = `<a class="brand" href="#home"><svg><use href="#logo"/></svg>warrantly</a>
     ${NAV.map(navBtn).join('')}
     <button class="btn primary add" data-act="new"><svg><use href="#i-plus"/></svg>${t('addReceipt')}</button>
     <button class="acct" data-go="profile"><span class="ava${user ? '' : ' guest'}">${user ? esc(initials(user.name)) : '<svg><use href="#i-user"/></svg>'}</span><span><b>${user ? esc(user.name) : t('profileGuest')}</b><small>${user ? esc(user.email) : (Cloud.enabled ? t('welcomeLogin') : t('welcomeGuestNote'))}</small></span>${user ? '<i id="railSync" data-st="' + Sync.state + '"></i>' : ''}</button>
     <div class="rail-foot">${t('railHint')}</div>`;
   $('#rail').setAttribute('aria-label', t('sections'));
-  $('#tabbar').innerHTML = `<button data-go="safe"><svg><use href="#i-safe"/></svg>${t('navSafeShort')}${soon ? '<i class="dot"></i>' : ''}</button>
-    <button data-go="timeline"><svg><use href="#i-time"/></svg>${t('navTimeline')}</button>
+  $('#tabbar').innerHTML = `<button data-go="home"><svg><use href="#i-home"/></svg>${t('navHome')}</button>
+    <button data-go="safe"><svg><use href="#i-safe"/></svg>${t('navSafeShort')}${soon ? '<i class="dot"></i>' : ''}</button>
     <button class="fab" data-act="new" aria-label="${t('addReceiptAria')}"><svg><use href="#i-plus"/></svg></button>
     <button data-go="stats"><svg><use href="#i-stats"/></svg>${t('navStatsShort')}</button>
-    <button data-go="profile"><svg><use href="#i-user"/></svg>${t('navProfile')}</button>`;
+    <button data-go="profile"><svg><use href="#i-user"/></svg>${t('navCabinetShort')}</button>`;
+  $('#topbar').innerHTML = topbar();
   const sect = route.startsWith('item-') ? 'safe' : route;
-  const mobileMore = ['settings', 'help', 'support'].includes(sect) ? 'profile' : sect;
+  const mobileMore = ['settings', 'help', 'support'].includes(sect) ? 'profile' : sect === 'timeline' ? 'home' : sect;
   document.querySelectorAll('#rail [data-go]').forEach(b => b.toggleAttribute('aria-current', b.dataset.go === sect && b.classList.contains('nav')));
   document.querySelectorAll('#rail [aria-current]').forEach(b => b.setAttribute('aria-current', 'page'));
   document.querySelectorAll('#tabbar [data-go]').forEach(b => { if (b.dataset.go === mobileMore) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+}
+
+const THEMES = ['auto', 'light', 'dark'];
+const themeIcon = m => m === 'light' ? 'i-sun' : m === 'dark' ? 'i-moon' : 'i-auto';
+function topbar() {
+  const mode = t({ auto: 'themeAutoS', light: 'themeLightS', dark: 'themeDarkS' }[G.theme || 'auto']);
+  const acct = user
+    ? `<div class="tb-acct"><button class="tb-user" data-act="acct-menu" aria-haspopup="true" aria-expanded="false" aria-label="${t('accountMenu')}"><span class="ava sm">${esc(initials(user.name))}</span><span class="tb-name">${esc(user.name)}</span></button>
+       <div class="tb-menu" id="acctMenu" hidden><div class="tb-mh"><b>${esc(user.name)}</b><small>${esc(user.email)}</small></div><button data-go="profile"><svg><use href="#i-user"/></svg>${t('menuCabinet')}</button><button data-go="settings"><svg><use href="#i-set"/></svg>${t('navSettings')}</button><button data-act="logout" class="danger"><svg><use href="#i-out"/></svg>${t('menuLogout')}</button></div></div>`
+    : Cloud.enabled ? `<button class="btn primary tb-login" data-act="auth-login"><svg><use href="#i-in"/></svg>${t('loginBtn')}</button>` : '';
+  return `<a class="tb-brand" href="#home"><svg><use href="#logo"/></svg>warrantly</a>
+    <div class="tb-right"><div class="tb-lang" role="group" aria-label="${t('langTitle')}"><button data-lang="ru" aria-pressed="${G.lang === 'ru'}">RU</button><button data-lang="en" aria-pressed="${G.lang === 'en'}">EN</button></div>
+    <button class="icon-btn tb-theme" data-act="theme-cycle" aria-label="${esc(t('themeToggle', { mode }))}" title="${esc(t('themeToggle', { mode }))}"><svg><use href="#${themeIcon(G.theme)}"/></svg></button>${acct}</div>`;
 }
 
 function render() {
@@ -252,17 +266,54 @@ function render() {
     if (it) { view.innerHTML = detail(it); fixScroll(); requestAnimationFrame(() => { const fg = view.querySelector('circle.fg'); if (fg) fg.style.strokeDashoffset = fg.dataset.to; }); return; }
     route = 'safe';
   }
-  const V = { timeline, stats: statsView, profile: profileView, settings: settingsView, help: helpView, support: supportView };
-  html = (V[route] || safe)(all);
+  const V = { home: homeView, safe, timeline, stats: statsView, profile: profileView, settings: settingsView, help: helpView, support: supportView };
+  html = (V[route] || homeView)(all);
   view.innerHTML = html;
   if (route === 'support') afterSupport();
   fixScroll();
 }
 function fixScroll() { if (prevRoute !== route) scrollTo(0, route === 'safe' && prevRoute && prevRoute.startsWith('item-') ? listScroll : 0); prevRoute = route; }
-const brandM = '<div class="brand-m"><svg><use href="#logo"/></svg>warrantly</div>';
+const brandM = '';
 const days = n => tp('days', n);
 
-/* ---------- главная ---------- */
+/* ---------- главная страница ---------- */
+function greet() { const h = new Date().getHours(); return t(h < 5 ? 'greetNight' : h < 12 ? 'greetMorning' : h < 18 ? 'greetDay' : h < 23 ? 'greetEvening' : 'greetNight'); }
+function homeView(all) {
+  const name = user ? ', ' + esc(user.name) : '';
+  const qa = `<div class="qa">
+      <button data-act="new" class="qa-main"><svg><use href="#i-cam"/></svg><span>${t('qaAdd')}</span></button>
+      <button data-go="timeline"><svg><use href="#i-time"/></svg><span>${t('qaDeadlines')}</span></button>
+      <button data-go="stats"><svg><use href="#i-stats"/></svg><span>${t('qaStats')}</span></button>
+      <button data-go="support"><svg><use href="#i-chat"/></svg><span>${t('qaSupport')}</span></button>
+    </div>`;
+  const guestBar = !user && Cloud.enabled && !DEMO ? `<div class="gbar"><svg><use href="#i-user"/></svg><span>${t('guestBanner')}</span><span class="row-c"><button class="btn primary" data-act="auth-signup">${t('welcomeSignup')}</button><button class="btn" data-act="auth-login">${t('welcomeLogin')}</button></span></div>` : '';
+  const upd = updateInfo ? `<div class="gbar upd"><svg><use href="#i-bell"/></svg><span>${t('updateAvail')}</span><a class="btn primary" href="${esc(updateInfo.url)}" target="_blank" rel="noopener">${t('updateGet')}</a></div>` : '';
+  if (!all.length) {
+    return `${upd}<section class="hs empty-hs"><div><span class="hs-hi">${greet()}${name}!</span><h1>${t('welcomeTitle')}</h1><p>${t('homeEmptyLead')}</p><button class="btn w-primary" data-act="new"><svg><use href="#i-plus"/></svg>${t('emptyAdd')}</button></div><svg class="hs-seal" viewBox="0 0 200 200" aria-hidden="true"><use href="#seal"/></svg></section>
+      ${guestBar}
+      <h2 class="h-sec">${t('howTitle')}</h2>
+      <ol class="how enter"><li><svg><use href="#i-cam"/></svg><b>${t('how1t')}</b><span>${t('how1')}</span></li><li><svg><use href="#i-time"/></svg><b>${t('how2t')}</b><span>${t('how2')}</span></li><li><svg><use href="#i-bell"/></svg><b>${t('how3t')}</b><span>${t('how3')}</span></li></ol>
+      <h2 class="h-sec">${t('homeQuick')}</h2>${qa}`;
+  }
+  const active = all.filter(x => x.status !== 'gone'), soonN = all.filter(x => x.status === 'soon').length, goneN = all.length - active.length;
+  const tot = totalIn(active, S.mainCurrency), multi = active.some(x => x.currency !== S.mainCurrency);
+  const tt = today(), evs = [];
+  all.forEach(x => { if (x.warrantyMonths && x.wEnd >= tt) evs.push({ x, d: x.wEnd, k: 'w' }); if (x.returnDays && x.rEnd >= tt) evs.push({ x, d: x.rEnd, k: 'r' }); });
+  evs.sort((a, b) => a.d - b.d);
+  const next = evs.slice(0, 4).map(e => { const l = diff(tt, e.d); return `<button class="hrow2" data-open="${esc(e.x.id)}"><span class="hd"><b class="num">${e.d.getDate()}</b><small>${esc(monthName(e.d, 'short'))}</small></span><span class="hn"><b>${esc(e.x.name)}</b><small>${e.k === 'r' ? t('tlRet') : t('tlWar')}</small></span><span class="pill ${l <= S.remind ? 's' : e.k === 'r' ? 'r' : 'w'}">${t('pillIn', { n: l })}</span></button>`; }).join('');
+  const recent = all.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 4).map(x => `<button class="hrow2" data-open="${esc(x.id)}"><span class="hc"><svg><use href="#c-${x.category}"/></svg></span><span class="hn"><b>${esc(x.name)}</b><small>${esc(x.store || t('storeUnknown'))}, ${esc(fmtDate(x.p))}</small></span><span class="num hp">${esc(money(x.price, x.currency))}</span></button>`).join('');
+  return `${upd}<section class="hs"><div><span class="hs-hi">${greet()}${name}!</span><div class="hs-sum num">${esc(sumText(active, S.mainCurrency))}</div><p>${t('homeProtected')}</p>
+      <div class="hs-st"><button data-go="safe"><b class="num">${active.length}</b>${t('homeActive')}</button><button data-go="safe" data-f="soon"><b class="num">${soonN}</b>${t('homeSoon')}</button><button data-go="safe" data-f="gone"><b class="num">${goneN}</b>${t('homeGone')}</button></div></div>
+      <svg class="hs-seal" viewBox="0 0 200 200" aria-hidden="true"><use href="#seal"/></svg></section>
+    ${guestBar}
+    ${qa}
+    <div class="home-grid enter">
+      <section class="card"><div class="hhead"><h2 class="sec-title">${t('homeNext')}</h2><button class="link-btn" data-go="timeline">${t('homeAllDeadlines')}</button></div>${next || `<p class="small-lead">${t('homeNoNext')}</p>`}</section>
+      <section class="card"><div class="hhead"><h2 class="sec-title">${t('homeRecent')}</h2><button class="link-btn" data-go="safe">${t('homeAllReceipts')}</button></div>${recent}</section>
+    </div>`;
+}
+
+/* ---------- мои чеки ---------- */
 function ticket(x) {
   const big = x.status === 'ret' ? x.rLeft : x.status === 'gone' ? '—' : x.left;
   const unit = x.status === 'ret' ? t('stubRet', { days: days(x.rLeft) }) : x.status === 'gone' ? t('stubGone') : t('stubLeft', { days: days(x.left) });
@@ -281,6 +332,14 @@ function ticket(x) {
     </div>
     <div class="t-stub"><span class="num">${big}</span><small>${esc(unit)}</small></div>
   </button>`;
+}
+// сумма в основной валюте; если курса нет — остальные валюты дописываются отдельно
+function sumText(list, cur) {
+  const tot = totalIn(list, cur);
+  const multi = list.some(x => x.currency !== cur);
+  if (!tot.missed) return (multi ? t('approx') + '\u00a0' : '') + money(Math.round(tot.sum), cur);
+  const rest = {}; list.forEach(x => { if (Rates.conv(x.price, x.currency, cur) == null) rest[x.currency] = (rest[x.currency] || 0) + (+x.price || 0); });
+  return [tot.sum || !Object.keys(rest).length ? money(Math.round(tot.sum), cur) : null, ...Object.entries(rest).map(([c, v]) => money(v, c))].filter(Boolean).join(' + ');
 }
 function totalIn(list, cur) { let sum = 0, missed = 0; for (const x of list) { const v = Rates.conv(x.price, x.currency, cur); if (v == null) missed++; else sum += v; } return { sum, missed }; }
 function safe(all) {
@@ -301,11 +360,11 @@ function safe(all) {
   if (soonList.length) { const f = soonList[0]; alert = `<button class="alert" data-open="${esc(f.id)}"><svg><use href="#i-bell"/></svg><span>${t('alertSoon', { n: f.left, days: days(f.left), name: esc(f.name) })}${soonList.length > 1 ? t('alertSoonMore', { n: soonList.length - 1, receipts: tp('receipts', soonList.length - 1) }) : ''}.</span></button>`; }
   else if (rets.length) { const f = rets[0]; alert = `<button class="alert" data-open="${esc(f.id)}"><svg><use href="#i-bell"/></svg><span>${t('alertRet', { n: f.rLeft, days: days(f.rLeft), name: esc(f.name) })}</span></button>`; }
   const body = !items.length
-    ? `<div class="empty"><svg viewBox="0 0 120 120"><use href="#logo"/></svg><h2>${t('emptyTitle')}</h2><p>${t('emptyText')}</p><div class="row-c"><button class="btn primary" data-act="new"><svg><use href="#i-plus"/></svg>${t('emptyAdd')}</button><button class="btn" data-act="demo">${t('emptyDemo')}</button></div></div>`
+    ? `<div class="empty"><svg viewBox="0 0 120 120"><use href="#logo"/></svg><h2>${t('emptyTitle')}</h2><p>${t('emptyText')}</p><div class="row-c"><button class="btn primary" data-act="new"><svg><use href="#i-plus"/></svg>${t('emptyAdd')}</button>${DEMO ? `<button class="btn" data-act="demo">${t('emptyDemo')}</button>` : ''}</div></div>`
     : !list.length ? `<div class="empty"><h2>${t('notFoundTitle')}</h2><p>${t('notFoundText')}</p><button class="btn" data-act="reset-filter">${t('showAll')}</button></div>`
     : `<div class="list enter">${list.map(ticket).join('')}</div>`;
   return `${brandM}<div class="head"><div><h1>${t('navSafe')}</h1><p>${items.length ? t('safeLead', { n: all.length, purchases: tp('purchases', all.length), a: active.length }) : t('safeLeadEmpty')}</p></div>
-    ${items.length ? `<div class="total"><span class="num">${multi ? t('approx') + ' ' : ''}${esc(money(Math.round(tot.sum), S.mainCurrency))}</span><span>${t('underProtection')}</span></div>` : ''}</div>
+    ${items.length ? `<div class="total"><span class="num">${esc(sumText(active, S.mainCurrency))}</span><span>${t('underProtection')}</span></div>` : ''}</div>
     ${alert}
     ${items.length ? `<div class="tools"><label class="search"><span class="sr">${t('search')}</span><svg><use href="#i-search"/></svg><input id="q" type="search" placeholder="${t('searchPh')}" value="${esc(query)}" autocomplete="off"></label>
     <div class="seg" role="group" aria-label="${t('filter')}">${seg}</div>
@@ -440,34 +499,47 @@ function repairsCard(x) {
   ${done.length ? `<ul class="rp-list">${done.map(r => `<li><div>${esc(fmtDate(parse(r.from)))} — ${esc(fmtDate(parse(r.to)))}<br><span>${esc([r.place, r.note].filter(Boolean).join(', ') || t('repairNoNotes'))}</span></div><b>+${diff(parse(r.from), parse(r.to))}</b></li>`).join('')}</ul>` : a ? '' : `<p class="rp-empty">${t('repairEmpty')}</p>`}</div>`;
 }
 
-/* ---------- профиль ---------- */
+/* ---------- личный кабинет ---------- */
 function profileView(all) {
   const active = all.filter(x => x.status !== 'gone');
   const prot = totalIn(active, S.mainCurrency);
   const soon = all.filter(x => x.status === 'soon').length;
   const p = S.profile;
-  const head = user
-    ? `<div class="card pcard"><span class="ava big">${esc(initials(user.name))}</span><div><h2>${esc(user.name)}</h2><p>${esc(user.email)}</p>${user.created ? `<p class="small">${t('profileSince', { date: fmtDate(new Date(user.created)) })}</p>` : ''}</div></div>`
-    : `<div class="card pcard guest"><span class="ava big guest"><svg><use href="#i-user"/></svg></span><div><h2>${t('profileGuest')}</h2><p>${Cloud.enabled ? t('profileGuestText') : t('authNoCloud')}</p>
-       ${Cloud.enabled ? `<div class="row-c" style="justify-content:flex-start;margin-top:12px"><button class="btn primary" data-act="auth-signup">${t('welcomeSignup')}</button><button class="btn" data-act="auth-login">${t('welcomeLogin')}</button></div>` : ''}</div></div>`;
-  return `${brandM}<div class="head"><div><h1>${t('profileTitle')}</h1><p>${t('profileLead')}</p></div></div>
-  <div class="set enter">
-    ${head}
-    <div class="minis"><div><b class="num">${all.length}</b><span>${t('profileReceipts')}</span></div><div><b class="num">${esc(money(Math.round(prot.sum), S.mainCurrency))}</b><span>${t('profileProtected')}</span></div><div><b class="num">${soon}</b><span>${t('profileSoon')}</span></div></div>
-    ${user ? `<div class="card"><h2>${t('syncTitle')}</h2><p class="sync" id="syncLine">${syncLine()}</p><div class="btns"><button class="btn" data-act="sync">${t('syncNow')}</button></div></div>` : ''}
-    <div class="card"><h2>${t('claimDataTitle')}</h2><p>${t('claimDataText')}</p>
-      ${user ? `<div class="f" style="margin-top:0"><label for="pn">${t('displayName')}</label><input id="pn" data-uname value="${esc(user.name)}" autocomplete="nickname"></div>` : ''}
-      <div class="f"${user ? '' : ' style="margin-top:0"'}><label for="pf">${t('fio')}</label><input id="pf" data-prof="fio" value="${esc(p.fio)}" autocomplete="name"></div>
-      <div class="f"><label for="pa">${t('address')}</label><input id="pa" data-prof="addr" value="${esc(p.addr)}" autocomplete="street-address"></div>
-      <div class="f"><label for="pp">${t('phone')}</label><input id="pp" data-prof="phone" value="${esc(p.phone)}" inputmode="tel" autocomplete="tel"></div>
-    </div>
-    <div class="card links"><h2>${t('moreTitle')}</h2>
+  const minis = `<div class="minis"><div><b class="num">${all.length}</b><span>${t('profileReceipts')}</span></div><div><b class="num">${esc(sumText(active, S.mainCurrency))}</b><span>${t('profileProtected')}</span></div><div><b class="num">${soon}</b><span>${t('profileSoon')}</span></div></div>`;
+  const links = `<div class="card links"><h2>${t('moreTitle')}</h2>
       <button data-go="stats"><svg><use href="#i-stats"/></svg>${t('openStats')}</button>
+      <button data-go="timeline"><svg><use href="#i-time"/></svg>${t('navTimeline')}</button>
       <button data-go="support"><svg><use href="#i-chat"/></svg>${t('openSupport')}</button>
       <button data-go="help"><svg><use href="#i-book"/></svg>${t('openHelp')}</button>
-      <button data-go="settings"><svg><use href="#i-set"/></svg>${t('openSettings')}</button>
-    </div>
-    ${user ? `<div class="card"><h2>${t('securityTitle')}</h2><div class="btns"><button class="btn" data-act="change-pass">${t('changePassword')}</button><button class="btn" data-act="logout">${t('logout')}</button><button class="btn danger" data-act="delete-account">${t('deleteAccount')}</button></div></div>` : ''}
+      <button data-go="settings"><svg><use href="#i-set"/></svg>${t('openSettings')}</button></div>`;
+  const pform = `<form class="card" id="pform"><h2>${t('personalTitle')}</h2><p>${user ? t('personalText') : t('personalTextGuest')}</p>
+      <div class="two">${user ? `<div class="f" style="margin-top:0"><label for="pn">${t('displayName')}</label><input id="pn" name="name" value="${esc(user.name)}" autocomplete="nickname"></div>` : ''}
+      <div class="f"${user ? ' style="margin-top:0"' : ''}><label for="pp">${t('phone')}</label><input id="pp" name="phone" value="${esc(p.phone)}" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 900 000-00-00"></div></div>
+      <div class="f"><label for="pf">${t('fio')}</label><input id="pf" name="fio" value="${esc(p.fio)}" autocomplete="name"></div>
+      <div class="f"><label for="pa">${t('address')}</label><input id="pa" name="addr" value="${esc(p.addr)}" autocomplete="street-address"></div>
+      <div class="btns" style="margin-top:16px"><button class="btn primary" data-act="save-profile">${t('saveChanges')}</button></div></form>`;
+  if (!user) {
+    return `<div class="head"><div><h1>${t('profileTitle')}</h1><p>${t('cabLead')}</p></div></div>
+    <div class="set enter">
+      <div class="card pcard guest"><span class="ava big guest"><svg><use href="#i-user"/></svg></span><div><h2>${Cloud.enabled ? t('cabGuestTitle') : t('profileGuest')}</h2><p>${Cloud.enabled ? t('cabGuestText') : t('authNoCloud')}</p>
+       ${Cloud.enabled ? `<div class="row-c" style="justify-content:flex-start;margin-top:14px"><button class="btn primary" data-act="auth-signup">${t('welcomeSignup')}</button><button class="btn" data-act="auth-login">${t('welcomeLogin')}</button></div>` : ''}</div></div>
+      ${pform}${links}
+    </div>`;
+  }
+  return `<div class="head"><div><h1>${t('profileTitle')}</h1><p>${t('cabLead')}</p></div></div>
+  <div class="set enter">
+    <div class="card pcard"><span class="ava big">${esc(initials(user.name))}</span><div class="pc-main"><h2>${esc(user.name)}</h2><p>${esc(user.email)}</p>${user.created ? `<p class="small">${t('profileSince', { date: fmtDate(new Date(user.created)) })}</p>` : ''}</div><button class="btn" data-act="logout"><svg><use href="#i-out"/></svg>${t('menuLogout')}</button></div>
+    ${minis}
+    ${pform}
+    <div class="card"><h2>${t('loginSecurity')}</h2>
+      <dl class="secrows">
+        <dt>${t('emailLabel')}</dt><dd>${esc(user.email)}</dd><dd><button class="btn" data-act="change-email">${t('changeEmail')}</button></dd>
+        <dt>${t('passLabel')}</dt><dd>••••••••</dd><dd><button class="btn" data-act="change-pass">${t('changePass')}</button></dd>
+        <dt>${t('appLock')}</dt><dd>${S.pinHash ? t('appLockOn') : t('appLockOff')}</dd><dd><button class="btn" data-act="${S.pinHash ? 'pin-off' : 'pin-set'}">${S.pinHash ? t('pinOff') : t('setup')}</button></dd>
+      </dl>
+      <div class="btns" style="margin-top:16px"><button class="btn" data-act="logout"><svg><use href="#i-out"/></svg>${t('logout')}</button><button class="btn danger" data-act="delete-account">${t('deleteAccount')}</button></div></div>
+    <div class="card"><h2>${t('syncTitle')}</h2><p class="sync" id="syncLine">${syncLine()}</p><div class="btns"><button class="btn" data-act="sync">${t('syncNow')}</button></div></div>
+    ${links}
   </div>`;
 }
 
@@ -498,8 +570,8 @@ function settingsView() {
     <div class="card"><h2>${t('themeTitle')}</h2><p>${t('themeText')}</p>
       <div class="chips" role="group">${[['auto', 'themeAuto'], ['light', 'themeLight'], ['dark', 'themeDark']].map(([k, l]) => `<button aria-pressed="${G.theme === k}" data-theme-set="${k}">${t(l)}</button>`).join('')}</div></div>
     <div class="card"><h2>${t('backupTitle')}</h2><p>${t('backupText')}</p>
-      <div class="btns"><button class="btn" data-act="export">${t('backupSave')}</button><button class="btn" data-act="import">${t('backupLoad')}</button><button class="btn" data-act="demo">${t('addDemo')}</button><button class="btn danger" data-act="wipe">${t('wipe')}</button></div></div>
-    <p class="note">${t('aboutVersion', { v: esc(CFG.version || '') })}. ${t('supTgNote', { tg: esc(CFG.supportTelegram || '') })}</p>
+      <div class="btns"><button class="btn" data-act="export">${t('backupSave')}</button><button class="btn" data-act="import">${t('backupLoad')}</button>${DEMO ? `<button class="btn" data-act="demo">${t('addDemo')}</button>` : ''}<button class="btn danger" data-act="wipe">${t('wipe')}</button></div></div>
+    <p class="note">${t('versionBuild', { v: esc(CFG.version || ''), b: esc(CFG.build || 'dev') })}. ${t('supTgNote', { tg: esc(CFG.supportTelegram || '') })}</p>
   </div>`;
 }
 
@@ -606,7 +678,8 @@ function formHTML() {
     <div class="f"><label for="fn">${t('whatBought')}</label><input id="fn" name="name" value="${esc(d.name)}" placeholder="${t('whatBoughtPh')}" required autofocus autocomplete="off"></div>
     <div class="f"><label for="fs">${t('store')}</label><input id="fs" name="store" value="${esc(d.store)}" list="stores" autocomplete="off"></div>
     <div class="price-row"><div class="f"><label for="fp">${t('priceLabel')}</label><input id="fp" name="price" value="${esc(d.price)}" inputmode="decimal"></div>
-    <div class="f"><label for="fc">${t('currency')}</label><select id="fc" name="currency">${CURRENCIES.map(c => `<option value="${c}"${d.currency === c ? ' selected' : ''}>${c} ${esc(curSymbol(c))}</option>`).join('')}</select></div></div>
+    <div class="f"><label for="fc">${t('currency')}</label><select id="fc" name="currency" class="cur-sel">${CURRENCIES.map(c => `<option value="${c}"${d.currency === c ? ' selected' : ''}>${esc(curSymbol(c))} ${c}</option>`).join('')}</select></div></div>
+    <div class="cur-quick" role="group" aria-label="${t('currency')}">${[...new Set([S.mainCurrency, 'RUB', 'USD', 'EUR', 'KZT', 'CNY'])].slice(0, 5).map(c => `<button type="button" data-cur="${c}" aria-pressed="${d.currency === c}">${esc(curSymbol(c))} ${c}</button>`).join('')}<span class="hint">${t('curHint')}</span></div>
     <datalist id="stores">${[...new Set(items.map(i => i.store).filter(Boolean))].map(s => `<option value="${esc(s)}">`).join('')}</datalist>
     <div class="f"><label for="fd">${t('purchaseDate')}</label><input id="fd" type="date" name="purchaseDate" value="${esc(d.purchaseDate)}" max="${iso(today())}"></div>
     <div class="f"><label>${t('category')}</label><div class="chips" role="group">${CAT_KEYS.map(k => `<button type="button" aria-pressed="${d.category === k}" data-cat="${k}"><svg><use href="#c-${k}"/></svg>${esc(catName(k))}</button>`).join('')}</div></div>
@@ -806,7 +879,12 @@ function serviceHTML(x) {
 /* ---------- аккаунт: формы ---------- */
 let authMode = 'login', authBusy = false;
 function authHTML(msg) {
-  const su = authMode === 'signup', rs = authMode === 'reset', np = authMode === 'newpass';
+  const su = authMode === 'signup', rs = authMode === 'reset', np = authMode === 'newpass', em = authMode === 'email';
+  if (em) return `<header><h2 id="sheet-title">${t('emailChangeTitle')}</h2>${xBtn()}</header>
+  <form class="body" id="aform" novalidate><p class="small-lead">${t('emailChangeText')}</p>
+    <div class="f"><label for="ae">${t('newEmail')}</label><input id="ae" name="email" type="email" inputmode="email" autocomplete="email" required autofocus></div>
+    <p class="aerr" id="aerr" role="alert">${msg ? esc(msg) : ''}</p></form>
+  <footer><button class="btn primary" data-act="auth-submit">${t('emailChangeSend')}</button></footer>`;
   const title = rs ? t('authResetTitle') : np ? t('authNewPassTitle') : su ? t('authSignup') : t('authLogin');
   return `<header><h2 id="sheet-title">${title}</h2>${xBtn()}</header>
   <form class="body" id="aform" novalidate>
@@ -815,6 +893,7 @@ function authHTML(msg) {
     ${su ? `<div class="f"><label for="an">${t('authName')}</label><input id="an" name="name" autocomplete="name" required></div>` : ''}
     ${np ? '' : `<div class="f"><label for="ae">${t('authEmail')}</label><input id="ae" name="email" type="email" inputmode="email" autocomplete="email" required autofocus></div>`}
     ${rs ? '' : `<div class="f"><label for="ap">${np ? t('authNewPassTitle') : t('authPassword')}</label><div class="pw"><input id="ap" name="password" type="password" autocomplete="${su || np ? 'new-password' : 'current-password'}" required minlength="8"${np ? ' autofocus' : ''}><button type="button" class="icon-btn" data-act="pw-toggle" aria-label="${t('authShow')}"><svg><use href="#i-eye"/></svg></button></div>${su || np ? `<span class="hint">${t('authPasswordHint')}</span>` : ''}</div>`}
+    ${np ? `<div class="f"><label for="ap2">${t('passRepeat')}</label><input id="ap2" name="password2" type="password" autocomplete="new-password" required minlength="8"></div>` : ''}
     <p class="aerr" id="aerr" role="alert">${msg ? esc(msg) : ''}</p>
     ${authMode === 'login' ? `<button type="button" class="link-btn" data-act="auth-reset">${t('authForgot')}</button>` : ''}
   </form>
@@ -838,6 +917,8 @@ async function authSubmit() {
   const email = g('email'), pass = f.elements.password ? f.elements.password.value : '', name = g('name');
   const err = m => { $('#aerr').textContent = m; };
   if (authMode !== 'newpass' && !/^\S+@\S+\.\S+$/.test(email)) return err(t('authErrEmail'));
+  if (authMode === 'newpass' && pass !== (f.elements.password2 ? f.elements.password2.value : pass)) return err(t('passMismatch'));
+  if (authMode === 'email' && user && email.toLowerCase() === (user.email || '').toLowerCase()) return err(t('emailSame'));
   if ((authMode === 'signup' || authMode === 'newpass') && pass.length < 8) return err(t('authErrShort'));
   if (authMode === 'signup' && !name) { f.elements.name.focus(); return err(t('authName')); }
   authBusy = true; const btn = sheet.querySelector('[data-act=auth-submit]'); if (btn) { btn.disabled = true; btn.classList.add('loading'); }
@@ -846,6 +927,7 @@ async function authSubmit() {
     else if (authMode === 'signup') { const d = await Cloud.signUp(email, pass, name); if (d.session) { closeSheet(); await enterUser(d.user); } else { authMode = 'login'; sheet.innerHTML = authHTML(); $('#aerr').classList.add('ok'); $('#aerr').textContent = t('authCheckEmail', { email }); const e = $('#ae'); if (e) e.value = email; } }
     else if (authMode === 'reset') { await Cloud.reset(email); $('#aerr').classList.add('ok'); err(t('authResetSent', { email })); }
     else if (authMode === 'newpass') { await Cloud.setPassword(pass); closeSheet(); toast(t('authPassChanged')); }
+    else if (authMode === 'email') { await Cloud.setEmail(email); $('#aerr').classList.add('ok'); err(t('emailChangeSent', { email })); }
   } catch (e) { err(authError(e)); }
   authBusy = false; const b2 = sheet.querySelector('[data-act=auth-submit]'); if (b2) { b2.disabled = false; b2.classList.remove('loading'); }
 }
@@ -859,7 +941,11 @@ async function enterGuest(seed) {
   user = null; loadScope();
   await openDB(DEMO ? 'warrantly-demo' : 'warrantly');
   await loadItems();
-  if (!items.length && seed && !ls.get(DEMO ? 'wd.seeded' : 'w.seeded', false)) { items = demo(); ls.set(DEMO ? 'wd.seeded' : 'w.seeded', true); for (const it of items) await store.put(it); }
+  if (DEMO) { if (!items.length && seed && !ls.get('wd.seeded', false)) { items = demo(); ls.set('wd.seeded', true); for (const it of items) await store.put(it); } }
+  else { // примеры из прошлых версий — убрать: у гостя только его собственные чеки
+    const fake = items.filter(x => String(x.id).startsWith('demo'));
+    if (fake.length) { for (const f of fake) await store.del(f.id); items = items.filter(x => !String(x.id).startsWith('demo')); }
+  }
   hideWelcome(); render(); afterEnter();
 }
 async function enterUser(u) {
@@ -1005,6 +1091,18 @@ function closeDlg() { $('#dialog').classList.remove('on'); if (!sheet.classList.
 function applyTheme() { const r = document.documentElement; if (G.theme === 'auto' || !G.theme) r.removeAttribute('data-theme'); else r.dataset.theme = G.theme; }
 function setLang(l) { if (!I18N[l]) return; G.lang = l; saveG(); L = I18N[l]; Chat.started = false; document.title = 'Warrantly'; if (!welcome.hidden) welcome.innerHTML = welcomeHTML(welcome.querySelector('.w-btns')?.hidden); if (sheet.classList.contains('on') && authMode && sheet.querySelector('#aform')) sheet.innerHTML = authHTML(); if (S) render(); if (pinMode) showLock(pinMode); }
 const current = () => items.find(i => i.id === route.slice(5));
+function closeMenu() { const m = $('#acctMenu'); if (m && !m.hidden) { m.hidden = true; const b = document.querySelector('[data-act=acct-menu]'); b && b.setAttribute('aria-expanded', 'false'); } }
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.tb-acct')) closeMenu(); });
+
+/* ---------- проверка новой версии (установленные приложения) ---------- */
+let updateInfo = null;
+async function checkUpdate() {
+  if (DEMO || !CFG.build || !(window.Capacitor || /Electron/.test(navigator.userAgent))) return;
+  try {
+    const r = await fetch((CFG.site || '') + 'app/version.json', { cache: 'no-store' }); const v = await r.json();
+    if (+v.build > +CFG.build) { updateInfo = { url: window.Capacitor ? 'https://github.com/ant1kk11/warrantly/releases/latest/download/Warrantly.apk' : (CFG.site || '') + '#download' }; if (route === 'home') render(); toast(t('updateAvail')); }
+  } catch {}
+}
 
 /* =====================================================================
    События
@@ -1013,11 +1111,12 @@ document.addEventListener('click', async e => {
   const tEl = e.target.closest('button,a'); if (!tEl) return;
   const ds = tEl.dataset;
   if (ds.lang) { setLang(ds.lang); return; }
-  if (ds.go) { if (sheet.classList.contains('on')) closeSheet(); go(ds.go); return; }
+  if (ds.go) { if (sheet.classList.contains('on')) closeSheet(); closeMenu(); if (ds.f) filter = ds.f; else if (ds.go === 'safe') filter = 'all'; go(ds.go); return; }
   if (ds.open) { lastId = ds.open; tEl.style.viewTransitionName = 't-' + ds.open; go('item-' + ds.open, 'fwd'); return; }
   if (tEl.hasAttribute('data-back')) { go('safe', 'back'); return; }
   if (ds.filter) { filter = ds.filter; render(); return; }
   if (ds.cat) { syncDraft(); draft.category = ds.cat; rerenderForm(); return; }
+  if (ds.cur) { syncDraft(); draft.currency = ds.cur; rerenderForm(); return; }
   if (ds.war != null) { syncDraft(); draft.warrantyMonths = +ds.war; rerenderForm(); return; }
   if (ds.ret != null) { syncDraft(); draft.returnDays = +ds.ret; rerenderForm(); return; }
   if (ds.rmphoto != null) { syncDraft(); draft.photos.splice(+ds.rmphoto, 1); rerenderForm(); return; }
@@ -1081,7 +1180,11 @@ document.addEventListener('click', async e => {
     case 'auth-submit': authSubmit(); break;
     case 'pw-toggle': { const i = $('#ap'); const show = i.type === 'password'; i.type = show ? 'text' : 'password'; tEl.setAttribute('aria-label', show ? t('authHide') : t('authShow')); break; }
     case 'change-pass': openAuth('newpass'); break;
-    case 'logout': ask(t('logoutTitle'), t('logoutText'), t('logoutOk'), () => leaveUser()); break;
+    case 'change-email': openAuth('email'); break;
+    case 'save-profile': { e.preventDefault(); const f = $('#pform'); const v = n => f.elements[n] ? f.elements[n].value.trim() : ''; S.profile.phone = v('phone'); S.profile.fio = v('fio'); S.profile.addr = v('addr'); if (user && v('name') && v('name') !== user.name) { user.name = v('name'); Cloud.setName(user.name).catch(() => {}); } touchProfile(); render(); toast(t('savedOk')); break; }
+    case 'theme-cycle': { G.theme = THEMES[(THEMES.indexOf(G.theme || 'auto') + 1) % 3]; saveG(); applyTheme(); renderChrome(); if (route === 'settings') render(); break; }
+    case 'acct-menu': { const m = $('#acctMenu'); const open = m.hidden; m.hidden = !open; tEl.setAttribute('aria-expanded', open); break; }
+    case 'logout': closeMenu(); ask(t('logoutTitle'), t('logoutText'), t('logoutOk'), () => leaveUser()); break;
     case 'delete-account': ask(t('deleteAccTitle'), t('deleteAccText'), t('deleteAccOk'), async () => { try { await Cloud.deleteAccount(); const id = user.id; await store.clear(); ls.del(`w.u.${id}.settings`); ls.del(`w.u.${id}.sync`); try { indexedDB.deleteDatabase('warrantly-u-' + id); } catch {} await leaveUser(true); toast(t('accDeleted')); } catch (err) { toast(authError(err)); } }); break;
     case 'sync': Sync.run(); break;
     case 'chat-reset': Chat.started = false; Chat.ticketReady = null; chatRefresh(); break;
@@ -1092,8 +1195,6 @@ document.addEventListener('input', e => {
   const el = e.target;
   if (el.id === 'q') { query = el.value; const pos = el.selectionStart; render(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); }
   if (el.id === 'hq') { helpQ = el.value; const pos = el.selectionStart; render(); const q = $('#hq'); q.focus(); q.setSelectionRange(pos, pos); }
-  if (el.dataset.prof) { S.profile[el.dataset.prof] = el.value; touchProfile(); }
-  if (el.hasAttribute('data-uname')) { user.name = el.value.trim() || user.name; touchProfile(); clearTimeout(el._t); el._t = setTimeout(() => { Cloud.setName(user.name).catch(() => {}); renderChrome(); }, 800); }
   if (el.id === 'defect') { claimState.defect = el.value; refreshClaim(); }
   if (el.id === 'brand') { const x = compute(current()); $('#srvs').innerHTML = serviceLinks(el.value.trim() || x.name, x.store); }
   if (el.name === 'warrantyMonths') { syncDraft(); sheet.querySelectorAll('[data-war]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.war === +el.value && el.value !== '')); }
@@ -1109,6 +1210,7 @@ document.addEventListener('change', async e => {
 document.addEventListener('submit', e => {
   if (e.target.id === 'chatForm') { e.preventDefault(); const f = $('#chatText'); const v = f.value; f.value = ''; userInput(v); }
   if (e.target.id === 'aform') { e.preventDefault(); authSubmit(); }
+  if (e.target.id === 'pform') { e.preventDefault(); document.querySelector('[data-act=save-profile]').click(); }
 });
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('hart')) { if (e.target.open) helpOpen = e.target.id.slice(2); else if (helpOpen === e.target.id.slice(2)) helpOpen = null; } }, true);
 $('#file').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
@@ -1124,7 +1226,7 @@ $('#lightbox').addEventListener('click', e => { if (e.target.id === 'lightbox') 
 document.addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])]; if (f.length && f.some(x => x.type.startsWith('image/'))) { e.preventDefault(); fileTarget = route.startsWith('item-') && !draft ? 'item' : 'draft'; addFiles(f); } });
 document.addEventListener('keydown', e => {
   if (pinMode) { if (/^\d$/.test(e.key)) pinKey(e.key); else if (e.key === 'Backspace') pinKey('⌫'); else if (e.key === 'Escape' && pinMode !== 'unlock') { lock.classList.remove('on'); pinMode = null; } return; }
-  if (e.key === 'Escape') { if ($('#lightbox').classList.contains('on')) $('#lightbox').classList.remove('on'); else if ($('#dialog').classList.contains('on')) closeDlg(); else if (sheet.classList.contains('on')) closeSheet(); else if (route.startsWith('item-')) go('safe', 'back'); return; }
+  if (e.key === 'Escape') { closeMenu(); if ($('#lightbox').classList.contains('on')) $('#lightbox').classList.remove('on'); else if ($('#dialog').classList.contains('on')) closeDlg(); else if (sheet.classList.contains('on')) closeSheet(); else if (route.startsWith('item-')) go('safe', 'back'); return; }
   if (e.target.id === 'chatText' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#chatForm').requestSubmit(); return; }
   if (sheet.classList.contains('on') && (e.ctrlKey || e.metaKey) && e.key === 'Enter' && draft) { save(); return; }
   if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || e.ctrlKey || e.metaKey || e.altKey || !welcome.hidden || !S) return;
@@ -1142,7 +1244,7 @@ addEventListener('online', () => { if (user) Sync.schedule(200); });
    ===================================================================== */
 (async () => {
   applyTheme(); readHash();
-  if (/access_token|type=recovery|error_description/.test(location.hash)) route = 'safe';
+  if (/access_token|type=recovery|error_description/.test(location.hash)) route = 'home';
   if (DEMO) { G.started = true; await enterGuest(true); Rates.load(); return; }
   showWelcome(G.started); // обложка — всегда первый экран
   const t0 = Date.now();
@@ -1155,12 +1257,12 @@ addEventListener('online', () => { if (user) Sync.schedule(200); });
     });
     session = await Cloud.session();
   }
-  if (/access_token|type=recovery/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#safe');
+  if (/access_token|type=recovery/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#home');
   const wait = Math.max(0, (reduced ? 0 : 1300) - (Date.now() - t0));
   if (session && session.user) { setTimeout(() => enterUser(session.user), wait); }
   else if (G.started) { setTimeout(() => enterGuest(false), wait); }
   else { welcome.querySelector('.w-btns').hidden = false; }
-  Rates.load();
+  Rates.load(); checkUpdate();
   setInterval(() => { if (S) checkReminders(); }, 6 * 3600e3);
   setInterval(() => { if (user) Sync.run(); }, 120000);
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {} }

@@ -20,7 +20,8 @@
     "productName": "Warrantly",
     "files": [
       "main.js",
-      "app/**/*"
+      "app/**/*",
+      "package.json"
     ],
     "win": {
       "target": "nsis",
@@ -64,5 +65,8 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/ant1kk11/warrantly.git"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
   }
 }

@@ -19,6 +19,15 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Номер сборки
+        shell: bash
+        run: |
+          N=$(git rev-list --count HEAD)
+          sed -i.bak "s/build: 0/build: $N/" app/config.js && rm -f app/config.js.bak
+          echo "{\"version\":\"2.1\",\"build\":$N}" > app/version.json
+          echo "BUILD=$N" >> $GITHUB_ENV
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -33,6 +42,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           npm install --no-audit --no-fund
+          npm version "1.0.${{ github.run_number }}" --no-git-tag-version --allow-same-version
           npm run dist
           ls -la dist
       - uses: actions/upload-artifact@v4
@@ -42,6 +52,8 @@ jobs:
             desktop/dist/Warrantly-Setup.exe
             desktop/dist/Warrantly.dmg
             desktop/dist/Warrantly.AppImage
+            desktop/dist/*.yml
+            desktop/dist/*.blockmap
           if-no-files-found: error
 
   android:
@@ -49,6 +61,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Номер сборки
+        shell: bash
+        run: |
+          N=$(git rev-list --count HEAD)
+          sed -i.bak "s/build: 0/build: $N/" app/config.js && rm -f app/config.js.bak
+          echo "{\"version\":\"2.1\",\"build\":$N}" > app/version.json
+          echo "BUILD=$N" >> $GITHUB_ENV
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -101,7 +122,9 @@ jobs:
           tag_name: v1.0.${{ github.run_number }}
           name: Warrantly 1.0.${{ github.run_number }}
           make_latest: 'true'
-          files: out/*
+          files: |
+            out/Warrantly*
+            out/latest*.yml
           body: |
             Готовые версии Warrantly.
 

@@ -1,6 +1,7 @@
 // Настольная оболочка Warrantly: окно приложения, трей и автозапуск для напоминаний
 const {app,BrowserWindow,Tray,Menu,nativeImage,shell}=require('electron');
 const path=require('path');
+let autoUpdater=null;try{({autoUpdater}=require('electron-updater'))}catch{}
 let win,tray,quitting=false;
 
 if(!app.requestSingleInstanceLock())app.quit();
@@ -24,6 +25,8 @@ function createWindow(){
 
 app.whenReady().then(()=>{
   createWindow();
+  // автообновление: новая версия скачивается с GitHub Releases и ставится при следующем запуске
+  if(autoUpdater&&app.isPackaged){autoUpdater.autoDownload=true;autoUpdater.checkForUpdatesAndNotify().catch(()=>{});setInterval(()=>autoUpdater.checkForUpdatesAndNotify().catch(()=>{}),6*3600e3)}
   const icon=nativeImage.createFromPath(path.join(__dirname,'app/icons/icon-192.png')).resize({width:18,height:18});
   tray=new Tray(icon);
   tray.setToolTip('Warrantly');

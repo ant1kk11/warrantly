@@ -40,6 +40,7 @@ window.Cloud = (() => {
     async signOut() { const c = await load(); if (c) { try { await c.auth.signOut(); } catch {} } },
     async reset(email) { const c = await need(); return ok(await c.auth.resetPasswordForEmail(email, { redirectTo: C.appUrl })); },
     async setPassword(password) { const c = await need(); return ok(await c.auth.updateUser({ password })); },
+    async setEmail(email) { const c = await need(); return ok(await c.auth.updateUser({ email }, { emailRedirectTo: C.appUrl })); },
     async setName(name) { const c = await need(); return ok(await c.auth.updateUser({ data: { name } })); },
     async pull(since) {
       const c = await need();
