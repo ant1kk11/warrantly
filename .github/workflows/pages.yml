@@ -29,7 +29,7 @@ jobs:
         run: |
           N=$(git rev-list --count HEAD)
           sed -i.bak "s/build: 0/build: $N/" app/config.js && rm -f app/config.js.bak
-          echo "{\"version\":\"2.1\",\"build\":$N}" > app/version.json
+          echo "{\"version\":\"2.2\",\"build\":$N}" > app/version.json
           echo "BUILD=$N" >> $GITHUB_ENV
       - uses: actions/setup-node@v4
         with:

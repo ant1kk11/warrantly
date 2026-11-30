@@ -22,18 +22,18 @@ TYPE    Unbounded для цифр и заголовков, Onest для текс
 */
 :root{
   color-scheme:light dark;
-  --bg:light-dark(#E9EBE4,#101216);
-  --paper:light-dark(#FFFFFF,#191C23);
-  --paper2:light-dark(#F5F6F1,#232731);
-  --ink:light-dark(#1A1C2E,#ECEEF4);
+  --bg:light-dark(#DFE2DC,#101216);
+  --paper:light-dark(#F1F2EE,#191C23);
+  --paper2:light-dark(#E6E8E2,#232731);
+  --ink:light-dark(#22242F,#ECEEF4);
   --mute:light-dark(#62667A,#A0A6B8);
-  --line:light-dark(#D5D8CE,#30343F);
+  --line:light-dark(#C9CDC3,#30343F);
   --stamp:light-dark(#2B34D9,#7D84FF);
   --stamp-ink:light-dark(#FFFFFF,#0F1220);
   --soon:#F5C518;
   --soon-ink:#2A2300;
   --gone:light-dark(#B8432C,#E2735C);
-  --shadow:light-dark(0 1px 0 #CFd2C6,0 1px 0 #0A0B0E);
+  --shadow:light-dark(0 1px 0 #C6C9BF,0 1px 0 #0A0B0E);
   --r:14px;
   --display:"Unbounded","Arial Black",system-ui,sans-serif;
   --body:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -634,6 +634,55 @@ pre.tk{white-space:pre-wrap;font:13px/1.5 var(--body);background:var(--paper);bo
   .secrows{grid-template-columns:minmax(0,1fr) auto}.secrows dt{grid-column:1/-1;padding-bottom:0;border-top:1px dashed var(--line)}.secrows dd{border-top:0;padding-top:4px}
   .pcard .btn{align-self:stretch}
 }
+
+/* ================= v2.2 ================= */
+.minis b,.kpi b,.total .num,.hs-sum{white-space:normal}
+.hs-more{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:clamp(18px,2.2vw,24px);color:#E3E5FF}
+/* смена темы */
+.vt-theme *{view-transition-name:none !important}
+.vt-theme::view-transition-old(root),.vt-theme::view-transition-new(root){animation:none;mix-blend-mode:normal}
+.vt-theme::view-transition-old(root){z-index:1}.vt-theme::view-transition-new(root){z-index:2}
+.theming,.theming *{transition:background-color .5s ease,color .5s ease,border-color .5s ease,fill .5s ease !important}
+/* вход для действий */
+.gate{display:flex;gap:12px;align-items:flex-start;background:color-mix(in srgb,var(--stamp) 10%,var(--paper));border-radius:14px;padding:14px 16px;margin:4px 0 6px}
+.gate svg{width:24px;height:24px;color:var(--stamp);flex:none;margin-top:1px}
+.gate p{margin:0;font-size:15px}
+/* компактные элементы формы */
+.chips.sm{gap:6px}
+.chips.sm button{min-height:36px;padding:0 12px;font-size:14px}
+.chips.sm button svg{width:16px;height:16px}
+.recent{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px;color:var(--mute)}
+.recent button{border:1px solid var(--line);background:none;border-radius:14px;min-height:30px;padding:0 10px;font-size:13px;font-weight:500;color:var(--mute)}
+.recent button[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
+.war-row{display:flex;gap:10px}
+.war-row select{flex:1}
+.mini-seg{display:inline-flex;width:100%}
+.mini-seg button{flex:1;min-height:38px;font-size:14px;padding:0 8px}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px}
+.icon-btn.flip svg{transform:scaleX(-1)}
+/* календарь */
+.cal-wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.cal-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.cal-h h2{font-size:22px}
+.cal-nav{display:flex;gap:4px;align-items:center}
+.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-wd span{text-align:center;font-size:13px;color:var(--mute);padding:4px 0;text-transform:capitalize}
+.cd{position:relative;aspect-ratio:1/.86;border:0;border-radius:12px;background:var(--paper2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:600;font-size:15px;min-height:44px;padding:0;transition:background .15s,transform .15s}
+.cd:hover{background:color-mix(in srgb,var(--stamp) 12%,var(--paper2))}
+.cd.other{background:none;color:var(--mute);font-weight:400}
+.cd.today span{background:var(--ink);color:var(--bg);border-radius:8px;padding:1px 7px}
+.cd.sel{outline:2.5px solid var(--stamp);outline-offset:-2.5px}
+.cd em{display:flex;gap:3px;font-style:normal}
+.cd i,.cal-leg i{display:block;width:7px;height:7px;border-radius:50%}
+i.w{background:var(--stamp)}i.r{border:1.5px solid var(--stamp);width:7px;height:7px;box-sizing:border-box}i.s{background:var(--soon)}i.rep{background:var(--gone)}
+.cd i.past{opacity:.35}
+.cal-leg{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:13px;color:var(--mute)}
+.cal-leg span{display:flex;gap:6px;align-items:center}
+.cal-side{display:grid;gap:16px}
+.cal-side .ev{background:var(--paper2);margin:8px 0 0}
+.pill.rep{background:var(--gone);color:#fff}
+@media (max-width:980px){.cal-wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.cd{aspect-ratio:1/1;border-radius:10px;font-size:14px;min-height:40px}.cal-g{gap:3px}.cal .card,.cal{padding:16px}}
 </style>
 </head>
 <body>
