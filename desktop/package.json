@@ -1,0 +1,27 @@
+{
+  "name": "warrantly-desktop",
+  "productName": "Warrantly",
+  "version": "1.0.0",
+  "description": "Warrantly — чеки и гарантии",
+  "author": "Warrantly",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "prepare-app": "node -e \"const fs=require('fs');fs.rmSync('app',{recursive:true,force:true});fs.cpSync('../app','app',{recursive:true})\"",
+    "start": "npm run prepare-app && electron .",
+    "dist": "npm run prepare-app && electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "app.warrantly.desktop",
+    "productName": "Warrantly",
+    "files": ["main.js", "app/**/*"],
+    "win": {"target": "nsis", "icon": "app/icons/icon-512.png", "artifactName": "Warrantly-Setup.${ext}"},
+    "nsis": {"oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "shortcutName": "Warrantly"},
+    "mac": {"target": [{"target": "dmg", "arch": ["universal"]}], "icon": "app/icons/icon-1024.png", "category": "public.app-category.productivity", "artifactName": "Warrantly.${ext}", "identity": null},
+    "linux": {"target": "AppImage", "icon": "app/icons/icon-512.png", "category": "Office", "artifactName": "Warrantly.${ext}"}
+  }
+}

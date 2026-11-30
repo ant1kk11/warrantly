@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warrantly — чеки и гарантии</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE   спокойный и уверенный, как гарантийный талон с печатью
+IDEA    презентация листается, как лента кассового чека
+PICTURE на обложке разматывается длинный чек, на него падает синяя печать
+COLOUR  бумага #E9EBE4, ультрамарин печати #2B34D9, жёлтый «скоро» #F5C518, графит
+TYPE    Unbounded — заголовки и цифры, Onest — текст
+LAYOUT  полноэкранные слайды со снапом, счётчик и стрелки справа
+*/
+:root{color-scheme:light dark;
+  --bg:light-dark(#E9EBE4,#0D0F2B);--paper:light-dark(#FFFFFF,#171A44);--paper2:light-dark(#F5F6F1,#1E2254);
+  --ink:light-dark(#1A1C2E,#ECEDFA);--mute:light-dark(#5C6074,#A3A7D0);--line:light-dark(#D5D8CE,#2D3270);
+  --stamp:#2B34D9;--stamp-l:light-dark(#2B34D9,#7D84FF);--soon:#F5C518;
+  --display:"Unbounded","Arial Black",system-ui,sans-serif;--body:"Onest",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);overflow:hidden}
+h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.03em;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--stamp-l);outline-offset:3px;border-radius:6px}
+.deck{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth}
+.slide{min-height:100%;scroll-snap-align:start;padding:clamp(28px,5vw,72px) clamp(20px,7vw,110px) clamp(28px,5vw,64px) clamp(20px,6vw,90px);display:grid;align-items:center;position:relative;overflow:hidden}
+.inner{width:100%;max-width:1240px;margin:0 auto}
+.lead{font-size:clamp(17px,1.5vw,20px);color:var(--mute);max-width:46ch;margin-top:18px}
+.h2{font-size:clamp(32px,4.6vw,56px)}
+
+/* top bar */
+.bar{position:fixed;z-index:10;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:18px clamp(20px,6vw,90px);pointer-events:none}
+.bar>*{pointer-events:auto}
+.logo{transition:color .3s}.bar.dark .logo{color:#fff}.bar.dark .cta{background:#fff;color:var(--stamp)}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:600;font-size:20px;letter-spacing:-.04em;text-decoration:none}
+.logo svg{width:34px;height:34px}
+.cta{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:13px;background:var(--stamp);color:#fff;font-weight:600;text-decoration:none;border:0}
+.cta:hover{filter:brightness(1.1)}
+.cta.big{min-height:58px;padding:0 28px;font-size:18px;border-radius:16px}
+.cta.light{background:#fff;color:var(--stamp)}
+
+/* side controls */
+.ctrl{position:fixed;z-index:10;right:clamp(10px,2vw,28px);top:50%;transform:translateY(-50%);display:grid;gap:8px;justify-items:center}
+.ctrl button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.ctrl button svg{width:20px;height:20px}
+.count{font-family:var(--display);font-size:13px;text-align:center;line-height:1.2;padding:6px 0}
+.count b{display:block;font-size:20px}
+.progress{position:fixed;z-index:11;left:0;top:0;height:3px;background:var(--stamp-l);width:0;transition:width .4s}
+
+/* 1. обложка */
+.s1{background:var(--stamp);color:#fff}
+.s1 .inner{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,80px);align-items:center}
+.s1 h1{font-size:clamp(40px,6.4vw,88px)}
+.s1 .lead{color:#C9CCFF}
+.s1 .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+.ghost{display:inline-flex;align-items:center;min-height:58px;padding:0 24px;border-radius:16px;border:1.5px solid #6E75F0;color:#fff;text-decoration:none;font-weight:600;font-size:18px;background:none;cursor:pointer}
+.roll{position:relative;height:min(76vh,640px);display:grid;justify-items:center;align-items:start}
+.receipt{width:min(330px,80vw);background:#fff;color:#1A1C2E;padding:26px 24px 30px;font-size:14px;line-height:1.5;position:relative;transform-origin:top;animation:unroll 1.6s cubic-bezier(.3,.8,.25,1) .2s both;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),95% 100%,90% calc(100% - 12px),85% 100%,80% calc(100% - 12px),75% 100%,70% calc(100% - 12px),65% 100%,60% calc(100% - 12px),55% 100%,50% calc(100% - 12px),45% 100%,40% calc(100% - 12px),35% 100%,30% calc(100% - 12px),25% 100%,20% calc(100% - 12px),15% 100%,10% calc(100% - 12px),5% 100%,0 calc(100% - 12px));box-shadow:0 30px 60px rgb(5 8 60/.35)}
+.receipt .t{text-align:center;font-family:var(--display);font-size:15px;margin-bottom:4px}
+.receipt .c{text-align:center;color:#62667A;font-size:12px;margin-bottom:16px}
+.receipt .ln{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed #D5D8CE}
+.receipt .ln span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.receipt .sum{display:flex;justify-content:space-between;font-family:var(--display);font-size:18px;margin-top:12px}
+.receipt .war{margin-top:16px;background:#F5C518;border-radius:8px;padding:10px 12px;font-weight:600}
+.receipt .war small{display:block;font-weight:400}
+.seal{position:absolute;width:150px;left:calc(50% + 60px);top:250px;color:var(--stamp);animation:slam .7s cubic-bezier(.2,.9,.25,1) 1.7s both}
+.s1 .roll::before{content:"";position:absolute;top:-8px;width:min(360px,86vw);height:16px;border-radius:10px;background:#1A1F9E}
+
+/* 2. проблема */
+.s2 .inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(30px,6vw,90px);align-items:center}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.mini{background:var(--paper);border-radius:4px;padding:18px 16px 22px;font-size:13px;line-height:1.6;box-shadow:0 1px 0 var(--line)}
+.mini .ln{display:flex;justify-content:space-between;gap:8px}
+.mini.faded .ln,.mini.faded .tt{color:transparent;text-shadow:0 0 0 light-dark(rgb(26 28 46/.12),rgb(236 237 250/.12));transition:text-shadow 2s}
+.mini.faded.show .ln{text-shadow:0 0 6px light-dark(rgb(26 28 46/.05),rgb(236 237 250/.05))}
+.mini .tt{font-family:var(--display);font-size:14px;margin-bottom:10px}
+.mini .cap{font-family:var(--body);font-size:13px;color:var(--mute);margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.mini.sharp{outline:2.5px solid var(--stamp-l)}
+.facts{margin-top:30px;display:grid;gap:14px}
+.facts p{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:baseline}
+.facts b{font-family:var(--display);font-size:22px;color:var(--stamp-l);white-space:nowrap}
+
+/* 3. шаги */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:44px;counter-reset:s}
+.step{background:var(--paper);border-radius:20px;padding:24px;display:grid;gap:14px;align-content:start}
+.step .n{font-family:var(--display);font-size:56px;line-height:1;color:var(--stamp-l)}
+.step h3{font-size:22px}
+.step p{color:var(--mute)}
+.step .pic{height:120px;border-radius:14px;background:var(--paper2);display:grid;place-items:center;overflow:hidden}
+.step .pic svg{width:100%;height:100%}
+
+/* 4. функции */
+.s4 .grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:40px}
+.feat-main{background:var(--stamp);color:#fff;border-radius:22px;padding:28px;display:grid;gap:18px}
+.feat-main h3{font-size:26px}
+.feat-main p{color:#C9CCFF}
+.tk{display:grid;grid-template-columns:minmax(0,1fr) 104px;background:#fff;color:#1A1C2E;border-radius:14px;overflow:hidden}
+.tk .b{padding:14px 16px}
+.tk .b b{font-family:var(--display);font-weight:600;font-size:16px;display:block}
+.tk .b span{font-size:13px;color:#62667A}
+.tk .st{background:var(--soon);display:grid;place-content:center;text-align:center;border-left:2px dashed #fff;font-size:12px}
+.tk .st b{font-family:var(--display);font-size:26px;line-height:1}
+.tk.ok .st{background:#2B34D9;color:#fff}
+.flist{display:grid;gap:0;background:var(--paper);border-radius:22px;padding:8px 24px}
+.flist div{padding:16px 0;border-bottom:1px dashed var(--line);display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px}
+.flist div:last-child{border:0}
+.flist svg{width:30px;height:30px;color:var(--stamp-l)}
+.flist b{display:block;font-weight:600}
+.flist span{color:var(--mute);font-size:15px}
+
+/* 5. претензия */
+.s5{background:var(--paper2)}
+.s5 .inner{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(30px,6vw,90px);align-items:center}
+.letter{background:#fff;color:#111;font-family:"Times New Roman",Georgia,serif;font-size:15px;line-height:1.6;padding:34px 34px 110px;border-radius:4px;box-shadow:0 24px 50px rgb(10 12 40/.14);transform:rotate(1.2deg);position:relative}
+.letter .to{text-align:right;margin-bottom:18px}
+.letter h4{text-align:center;font-size:16px;letter-spacing:.2em;margin:0 0 14px}
+.letter mark{background:#FFF0A8;padding:0 2px}
+.letter .sg{position:absolute;right:28px;bottom:20px;width:96px;color:var(--stamp);opacity:.85;transform:rotate(-14deg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.chips span{border:1.5px solid var(--line);border-radius:20px;padding:6px 14px;font-weight:500;background:var(--paper)}
+.chips span.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* 6. устройства */
+.devices{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(18px,3vw,40px);align-items:end;margin-top:34px}
+.phone{max-height:44vh;width:auto !important;height:min(44vh,430px)}
+.laptop{width:min(640px,100%);justify-self:end;background:#1A1C2E;border-radius:18px 18px 4px 4px;padding:12px 12px 0;position:relative}
+.laptop::after{content:"";display:block;height:14px;margin:0 -40px;background:#2B2E44;border-radius:0 0 18px 18px}
+.screen{background:#E9EBE4;border-radius:8px 8px 0 0;aspect-ratio:16/10;display:grid;grid-template-columns:22% 1fr;overflow:hidden;color:#1A1C2E}
+.screen .rl{border-right:1px solid #D5D8CE;padding:8%;display:grid;align-content:start;gap:6px}
+.screen .rl i{height:9px;border-radius:4px;background:#D5D8CE;display:block}
+.screen .rl i:first-child{background:#2B34D9;width:60%;height:12px;margin-bottom:8px}
+.screen .mn{padding:5%;display:grid;grid-template-columns:1fr 1fr;gap:3%;align-content:start}
+.screen .mn .h{grid-column:1/-1;height:16px;width:40%;background:#1A1C2E;border-radius:4px;margin-bottom:4%}
+.screen .mn .y{grid-column:1/-1;height:22px;border-radius:6px;background:#F5C518;margin-bottom:2%}
+.mt{display:grid;grid-template-columns:1fr 28%;height:clamp(36px,5vw,58px);background:#fff;border-radius:6px;overflow:hidden}
+.mt::after{content:"";background:#2B34D9}
+.mt.s::after{background:#F5C518}
+.mt.g::after{background:repeating-linear-gradient(-45deg,#F5F6F1 0 5px,#fff 5px 10px)}
+.phone{aspect-ratio:9/19;background:#1A1C2E;border-radius:30px;padding:9px;justify-self:end}
+.phone .scr{height:100%;background:#0D0F2B;border-radius:22px;padding:18% 9% 9%;display:grid;align-content:start;gap:6px;position:relative;overflow:hidden}
+.phone .scr .h{height:12px;width:55%;background:#ECEDFA;border-radius:4px;margin-bottom:6px}
+.phone .mt{height:clamp(30px,3.6vw,44px);background:#171A44}
+.phone .mt::after{background:#7D84FF}
+.phone .mt.s::after{background:#F5C518}
+.phone .tb{position:absolute;left:7%;right:7%;bottom:5%;height:34px;border-radius:12px;background:#171A44;display:grid;place-items:center}
+.phone .tb::after{content:"";width:28px;height:28px;border-radius:9px;background:#7D84FF;margin-top:-18px}
+.plats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
+.plats div{border-top:2px solid var(--ink);padding-top:12px}
+.plats b{font-family:var(--display);font-weight:600;font-size:18px;display:block;margin-bottom:4px}
+.plats span{color:var(--mute);font-size:15px}
+
+/* ремонт и QR */
+.s45 .inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(30px,6vw,90px);align-items:center}
+.s45 .cards{display:grid;gap:16px}
+.qr-demo{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;align-items:center;background:var(--paper);border-radius:20px;padding:20px}
+.qr-demo svg{width:120px;height:120px;border-radius:10px;background:#fff;padding:8px}
+.qr-demo .fld{display:grid;gap:8px}
+.qr-demo .fld div{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.qr-demo .fld span{color:var(--mute)}
+.qr-demo .fld b{font-weight:600;white-space:nowrap}
+.qr-demo .fld div.hl{border-color:var(--stamp-l);animation:fill 3.2s ease-in-out infinite}
+@keyframes fill{0%,15%{background:transparent}30%,100%{background:color-mix(in srgb,var(--stamp-l) 10%,transparent)}}
+.rep-demo{background:var(--paper);border-radius:20px;padding:20px 22px}
+.rep-demo .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.rep-demo .num{font-family:var(--display);font-size:40px;line-height:1}
+.rep-demo .rbar{height:10px;border-radius:10px;background:var(--paper2);margin:14px 0 10px;overflow:hidden}
+.rep-demo .rbar i{display:block;height:100%;width:71%;background:var(--stamp-l);border-radius:10px}
+.rep-demo p{color:var(--mute);font-size:15px}
+.rep-demo .ext{display:inline-block;margin-top:10px;font-weight:600;color:var(--stamp-l)}
+/* живое демо */
+.live{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,5vw,80px);align-items:center}
+.live ul{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+.live li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;font-size:16px}
+.live li b{font-family:var(--display);color:var(--stamp-l)}
+.phone-live{width:316px;height:652px;background:#1A1C2E;border-radius:44px;padding:8px;box-shadow:0 30px 70px rgb(10 12 40/.25);position:relative}
+.phone-live .scr{width:300px;height:636px;border-radius:36px;overflow:hidden;background:var(--bg);position:relative}
+.phone-live iframe{width:375px;height:795px;border:0;transform:scale(.8);transform-origin:0 0;display:block}
+.phone-live .fallback{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:var(--stamp);color:#fff}
+.phone-live .fallback svg{width:72px;height:72px}
+.live .hint{font-size:14px;color:var(--mute);margin-top:16px}
+/* скачать */
+.s-dl{background:var(--stamp);color:#fff}
+.s-dl .lead{color:#C9CCFF}
+.dl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:34px}
+.dl{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 14px;align-items:center;background:rgb(255 255 255/.08);border:1.5px solid rgb(255 255 255/.18);border-radius:18px;padding:18px;color:#fff;text-decoration:none;transition:background .2s,transform .2s}
+.dl:hover{background:rgb(255 255 255/.16);transform:translateY(-2px)}
+.dl svg{width:40px;height:40px;grid-row:span 2}
+.dl b{font-family:var(--display);font-weight:600;font-size:17px}
+.dl span{font-size:14px;color:#C9CCFF}
+.dl.me{background:#fff;color:var(--stamp);border-color:#fff}
+.dl.me span{color:#4A51D9}
+.dl.me::after{content:"Ваше устройство";grid-column:2;font-size:12px;font-weight:700;color:#1A1C2E;background:var(--soon);border-radius:20px;padding:2px 10px;justify-self:start;margin-top:4px}
+.dl-note{margin-top:22px;font-size:14px;color:#C9CCFF;max-width:80ch}
+/* вопросы */
+.faq{margin-top:30px;display:grid;gap:10px;max-width:900px}
+.faq details{background:var(--paper);border-radius:16px;padding:0 22px}
+.faq summary{cursor:pointer;list-style:none;padding:18px 0;font-weight:600;font-size:18px;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--display);font-size:24px;color:var(--stamp-l);transition:transform .25s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 0 18px;color:var(--mute);max-width:72ch}
+/* 7. финал */
+.s7{background:#1A1C2E;color:#fff;text-align:center}
+.s7 .inner{display:grid;justify-items:center;gap:22px}
+.s7 h2{font-size:clamp(36px,5.6vw,76px);max-width:16ch}
+.s7 p{color:#A3A7D0;max-width:44ch;font-size:19px}
+.s7 .big-logo{width:110px;height:110px;animation:bob 4s ease-in-out infinite}
+.s7 small{color:#7C80A8;font-size:14px}
+
+@keyframes unroll{from{clip-path:inset(0 0 100% 0);transform:translateY(-10px)}to{transform:none}}
+@keyframes slam{0%{transform:scale(2.3) rotate(-30deg);opacity:0}55%{transform:scale(.95) rotate(-12deg);opacity:1}100%{transform:scale(1) rotate(-12deg);opacity:.92}}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-3deg)}}
+.reveal>*{opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.reveal.in>*{opacity:1;transform:none}
+.reveal.in>*:nth-child(2){transition-delay:.08s}.reveal.in>*:nth-child(3){transition-delay:.16s}.reveal.in>*:nth-child(4){transition-delay:.24s}
+
+@media (max-width:900px){
+  .s1 .inner,.s2 .inner,.s5 .inner,.s4 .grid,.s45 .inner,.live{grid-template-columns:minmax(0,1fr)}
+  .dl-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .phone-live{justify-self:center}
+  .roll{height:auto;padding-top:10px}
+  .receipt{animation:none}
+  .steps{grid-template-columns:minmax(0,1fr)}
+  .step{grid-template-columns:auto minmax(0,1fr);align-items:center}
+  .step .pic{display:none}
+  .step .n{font-size:40px}
+  .ctrl{display:none}
+  .slide{padding-top:86px;padding-right:20px}
+  .deck{scroll-snap-type:none}
+  .plats{grid-template-columns:minmax(0,1fr)}
+  .devices{grid-template-columns:minmax(0,1fr) auto}
+}
+@media (max-width:560px){
+  .dl-grid{grid-template-columns:minmax(0,1fr)}
+  .phone-live{transform:scale(.86);transform-origin:top center;margin-bottom:-90px}
+  .qr-demo{grid-template-columns:86px minmax(0,1fr)}.qr-demo svg{width:86px;height:86px}
+  .bar .cta span{display:none}
+  .pair{grid-template-columns:1fr 1fr;gap:10px}
+  .mini{padding:12px 10px 14px;font-size:11.5px}
+  .seal{width:110px;right:-10px}
+  .phone{width:120px}
+  .devices{grid-template-columns:minmax(0,1fr)}
+  .phone{justify-self:center}
+  .letter{padding:24px 20px 100px;font-size:14px}
+  .phone{height:300px}
+  .laptop::after{margin:0 -10px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}.reveal>*{opacity:1;transform:none}.deck{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="#2B34D9"/><path d="M30 26a6 6 0 0 1 6-6h48a6 6 0 0 1 6 6v58L75 99 60 86 45 99 30 84Z" fill="#fff"/><rect x="40" y="33" width="28" height="5" rx="2.5" fill="#2B34D9"/><rect x="40" y="44" width="18" height="5" rx="2.5" fill="#2B34D9" opacity=".45"/><circle cx="72" cy="64" r="11" fill="none" stroke="#F5C518" stroke-width="5"/><path d="M67 64l3.5 3.5L77 61" fill="none" stroke="#2B34D9" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="seal" viewBox="0 0 200 200"><defs><path id="ring" d="M100 100m-70 0a70 70 0 1 1 140 0a70 70 0 1 1-140 0"/></defs><g fill="none" stroke="currentColor"><circle cx="100" cy="100" r="92" stroke-width="7"/><circle cx="100" cy="100" r="52" stroke-width="3"/></g><text font-family="Unbounded,Arial Black,sans-serif" font-weight="700" font-size="17" letter-spacing="3" fill="currentColor"><textPath href="#ring">WARRANTLY ✦ ЧЕК СОХРАНЁН ✦ ГАРАНТИЯ ПОД ЗАЩИТОЙ ✦</textPath></text><path d="M78 101l15 15 30-32" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="f-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="f-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="f-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="f-ret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+  <symbol id="f-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 7h16v13H4ZM2 3h20v4H2ZM10 11h4"/></symbol>
+  <symbol id="p-win" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5l7.5-1v7H3zM11.5 4.3L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></symbol>
+  <symbol id="p-mac" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="p-linux" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></symbol>
+  <symbol id="p-android" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11a7 7 0 0 1 14 0v6H5z"/><path d="M7.5 5.5L6 3.5M16.5 5.5L18 3.5M9 9h.01M15 9h.01M8 17v3M16 17v3"/></symbol>
+  <symbol id="p-ios" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/></symbol>
+  <symbol id="p-web" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></symbol>
+</svg>
+
+<div class="progress" id="progress"></div>
+<header class="bar dark" id="bar">
+  <a class="logo" href="#cover"><svg><use href="#logo"/></svg>warrantly</a>
+  <a class="cta" href="https://claude.ai/artifact/AjRYvdb7QW4nmPnU1dhXxk" data-app>Открыть <span>приложение</span></a>
+</header>
+<nav class="ctrl" aria-label="Слайды">
+  <button id="prev" aria-label="Предыдущий слайд"><svg><use href="#i-up"/></svg></button>
+  <div class="count" aria-live="polite"><b id="cur">1</b>из <span id="tot">7</span></div>
+  <button id="next" aria-label="Следующий слайд"><svg><use href="#i-down"/></svg></button>
+</nav>
+
+<main class="deck" id="deck">
+
+<section class="slide s1" id="cover">
+  <div class="inner">
+    <div>
+      <h1>Чек выцветет. Гарантия <span style="white-space:nowrap">— нет.</span></h1>
+      <p class="lead">Warrantly хранит чеки и документы на покупки, считает дни до конца гарантии и напоминает о них заранее. Когда что-то сломается, всё нужное для ремонта или возврата будет под рукой.</p>
+      <div class="row"><a class="cta big light" href="https://claude.ai/artifact/AjRYvdb7QW4nmPnU1dhXxk" data-app>Попробовать бесплатно</a><button class="ghost" data-goto="1">Как это работает</button></div>
+    </div>
+    <div class="roll" aria-hidden="true">
+      <div class="receipt">
+        <div class="t">ООО «ТЕХНОДОМ»</div>
+        <div class="c">Кассовый чек № 0417, 14.11.2026</div>
+        <div class="ln"><span>Стиральная машина LG F2J3</span><span>38 990,00</span></div>
+        <div class="ln"><span>Доставка</span><span>990,00</span></div>
+        <div class="ln"><span>Шланг удлинитель</span><span>650,00</span></div>
+        <div class="sum"><span>Итого</span><span>40 630,00</span></div>
+        <div class="war">Гарантия 24 месяца<small>до 14 ноября 2028</small></div>
+      </div>
+      <svg class="seal" viewBox="0 0 200 200"><use href="#seal"/></svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide s2">
+  <div class="inner reveal">
+    <div>
+      <h2 class="h2">Термобумага не хранит память</h2>
+      <p class="lead">Кассовые чеки печатаются на термобумаге: от тепла и света текст бледнеет, а через год-два его уже не прочитать. Обычно это выясняется ровно тогда, когда чек понадобился.</p>
+      <div class="facts">
+        <p><b>14 дней</b><span>есть, чтобы вернуть большинство непродовольственных товаров надлежащего качества.</span></p>
+        <p><b>45 дней</b><span>максимальный срок гарантийного ремонта по закону.</span></p>
+      </div>
+    </div>
+    <div class="pair" aria-hidden="true">
+      <div class="mini faded" id="faded"><div class="tt">КАССОВЫЙ ЧЕК</div><div class="ln"><span>Пылесос</span><span>18 490</span></div><div class="ln"><span>Фильтр</span><span>890</span></div><div class="ln"><span>Итого</span><span>19 380</span></div><div class="ln"><span>Гарантия</span><span>?</span></div><div class="cap">Бумажный чек через год</div></div>
+      <div class="mini sharp"><div class="tt">КАССОВЫЙ ЧЕК</div><div class="ln"><span>Пылесос</span><span>18 490</span></div><div class="ln"><span>Фильтр</span><span>890</span></div><div class="ln"><span>Итого</span><span>19 380</span></div><div class="ln"><span>Гарантия</span><span>до 03.2027</span></div><div class="cap">Он же в Warrantly</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide s3">
+  <div class="inner">
+    <h2 class="h2">Три шага после покупки</h2>
+    <div class="steps reveal">
+      <div class="step"><span class="n">1</span><div><h3>Сфотографируйте чек</h3><p>С камеры телефона, из галереи или перетащите файл на ПК. Можно приложить гарантийный талон.</p></div>
+        <div class="pic"><svg viewBox="0 0 200 120"><rect x="70" y="14" width="60" height="92" rx="4" fill="var(--paper)" stroke="var(--line)"/><path d="M80 30h40M80 42h28M80 54h34" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/><path d="M58 20v-8h10M142 20v-8h-10M58 100v8h10M142 100v8h-10" stroke="var(--stamp-l)" stroke-width="3" fill="none"/></svg></div></div>
+      <div class="step"><span class="n">2</span><div><h3>Укажите срок</h3><p>Один тап: 6 месяцев, год, два, три — или своё число. Срок возврата отмечается отдельно.</p></div>
+        <div class="pic"><svg viewBox="0 0 200 120"><rect x="20" y="44" width="46" height="30" rx="15" fill="var(--paper)" stroke="var(--line)"/><rect x="76" y="44" width="46" height="30" rx="15" fill="var(--ink)"/><rect x="132" y="44" width="46" height="30" rx="15" fill="var(--paper)" stroke="var(--line)"/><text x="99" y="64" text-anchor="middle" font-family="Onest,sans-serif" font-weight="600" font-size="12" fill="var(--bg)">1 год</text></svg></div></div>
+      <div class="step"><span class="n">3</span><div><h3>Получите напоминание</h3><p>За 3, 7, 14 или 30 дней до конца гарантии — уведомлением или событием в календаре.</p></div>
+        <div class="pic"><svg viewBox="0 0 200 120"><rect x="30" y="34" width="140" height="52" rx="12" fill="#F5C518"/><circle cx="56" cy="60" r="10" fill="none" stroke="#2A2300" stroke-width="3"/><path d="M76 54h70M76 66h46" stroke="#2A2300" stroke-width="4" stroke-linecap="round" opacity=".7"/></svg></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide s4">
+  <div class="inner">
+    <h2 class="h2">Видно, что истекает, а что ещё в силе</h2>
+    <div class="grid reveal">
+      <div class="feat-main">
+        <h3>Каждая покупка<h3>Каждая покупка — отрывной талон</h3>nbsp;— отрывной талон</h3>
+        <p>На корешке крупно: сколько дней осталось. Синий — гарантия действует, жёлтый — пора проверить технику, штриховка — срок вышел.</p>
+        <div class="tk"><div class="b"><b>Ноутбук Lenovo IdeaPad</b><span>DNS, 13 декабря 2025</span></div><div class="st"><b>13</b>дней</div></div>
+        <div class="tk ok"><div class="b"><b>Перфоратор Makita</b><span>Леруа Мерлен, 2 августа 2026</span></div><div class="st"><b>976</b>дней</div></div>
+      </div>
+      <div class="flist">
+        <div><svg><use href="#f-search"/></svg><p><b>Поиск по всему</b><span>Название, магазин, серийный номер, заметки.</span></p></div>
+        <div><svg><use href="#f-ret"/></svg><p><b>Окно возврата</b><span>Отдельный счётчик для 14 дней на возврат без причины.</span></p></div>
+        <div><svg><use href="#f-cal"/></svg><p><b>Сроки в календаре</b><span>Лента по месяцам и экспорт в календарь телефона.</span></p></div>
+        <div><svg><use href="#f-box"/></svg><p><b>Резервная копия</b><span>Один файл со всеми чеками и фото для переезда.</span></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide s45">
+  <div class="inner">
+    <div class="reveal">
+      <h2 class="h2">Чек заполнится сам, ремонт — под счётчиком</h2>
+      <p class="lead">На каждом кассовом чеке есть QR-код с датой и суммой покупки. Сфотографируйте чек — Warrantly прочитает код и заполнит поля.</p>
+      <p class="lead">Сдали технику в ремонт — отметьте это. Приложение отсчитает 45 дней, положенные продавцу, и продлит гарантию на время ремонта.</p>
+    </div>
+    <div class="cards" aria-hidden="true">
+      <div class="qr-demo"><svg viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#1A1C2E" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM22 0h7v7h-7zM23 1v5h5V1zM24 2h3v3h-3zM0 22h7v7H0zM1 23v5h5v-5zM2 24h3v3H2zM9 0h2v2H9zM12 1h3v2h-3zM9 4h4v2H9zM15 4h2v4h-2zM18 1h2v3h-2zM9 8h2v3H9zM12 9h3v2h-3zM17 9h4v2h-4zM0 9h3v2H0zM4 10h3v2H4zM23 9h2v3h-2zM26 10h3v2h-3zM1 13h4v2H1zM8 13h3v3H8zM13 13h3v3h-3zM18 12h2v4h-2zM21 14h4v2h-4zM26 14h2v3h-2zM0 17h2v3H0zM4 17h5v2H4zM11 17h2v4h-2zM15 18h4v2h-4zM21 18h2v3h-2zM24 19h5v2h-5zM9 22h3v2H9zM14 22h2v3h-2zM18 22h3v2h-3zM23 23h3v3h-3zM9 26h4v2H9zM16 26h2v3h-2zM20 26h2v3h-2zM27 26h2v3h-2z"/></svg>
+        <div class="fld"><div class="hl"><span>Дата</span><b>14 ноября 2026</b></div><div class="hl"><span>Сумма</span><b>40 630 ₽</b></div><div><span>Гарантия</span><b>2 года</b></div></div></div>
+      <div class="rep-demo"><div class="top"><span><span class="num">32</span> из 45 дней</span><span style="color:var(--mute);font-size:14px">Стиральная машина в сервисе</span></div><div class="rbar"><i></i></div><p>Продавец обязан починить до 29 декабря 2026. Если не успеет — приложение предложит претензию с неустойкой.</p><span class="ext">+32 дня к гарантии</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide s5">
+  <div class="inner">
+    <div class="reveal">
+      <h2 class="h2">Претензия продавцу за минуту</h2>
+      <p class="lead">Выберите, что требуете, и опишите поломку. Warrantly подставит дату, цену, серийный номер и нужные статьи Закона о защите прав потребителей.</p>
+      <div class="chips"><span class="on">Ремонт</span><span>Замена</span><span>Возврат денег</span><span>Скидка</span></div>
+    </div>
+    <div class="letter" aria-label="Пример претензии">
+      <div class="to">Руководителю DNS<br>от Иванова И. И.</div>
+      <h4>ПРЕТЕНЗИЯ</h4>
+      <p><mark>13 декабря 2025</mark> я приобрёл в вашем магазине товар «<mark>Ноутбук Lenovo IdeaPad 5 Pro</mark>», серийный номер <mark>PF3KQ7Z1</mark>, стоимостью <mark>84 990 руб.</mark></p>
+      <p style="margin-top:10px">На основании ст. 18 Закона РФ «О защите прав потребителей» прошу безвозмездно устранить недостаток товара…</p>
+      <svg class="sg" viewBox="0 0 200 200"><use href="#seal"/></svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide s6" id="demo">
+  <div class="inner live">
+    <div class="reveal">
+      <h2 class="h2">Попробуйте прямо здесь</h2>
+      <p class="lead">Справа — настоящее приложение с примерами покупок. Нажмите на чек, добавьте свой, составьте претензию. Ваши данные из демо никуда не попадают.</p>
+      <ul><li><b>1</b><span>На компьютере — боковое меню и горячие клавиши: N — новый чек, / — поиск.</span></li><li><b>2</b><span>На телефоне — нижняя панель, камера для чеков и шторка, которая закрывается свайпом.</span></li><li><b>3</b><span>Ночью включается тёмная тема, если она включена в системе.</span></li></ul>
+      <p class="hint">Не помещается? <a href="https://claude.ai/artifact/AjRYvdb7QW4nmPnU1dhXxk" data-app>Откройте приложение на весь экран</a>.</p>
+    </div>
+    <div class="phone-live"><div class="scr" id="liveScr"><div class="fallback"><svg><use href="#logo"/></svg><b style="font-family:var(--display);font-size:20px">Warrantly</b><a class="cta light" href="https://claude.ai/artifact/AjRYvdb7QW4nmPnU1dhXxk" data-app>Открыть приложение</a></div></div></div>
+  </div>
+</section>
+
+<section class="slide s-dl" id="download">
+  <div class="inner">
+    <h2 class="h2">Скачать Warrantly</h2>
+    <p class="lead">Выберите своё устройство. Ничего не нужно настраивать: установили — и работает. Можно и вовсе не устанавливать, а открыть в браузере.</p>
+    <div class="dl-grid">
+      <a class="dl" data-os="win" href="https://github.com/ant1kk11/warrantly/releases/latest/download/Warrantly-Setup.exe"><svg><use href="#p-win"/></svg><b>Windows</b><span>Установщик .exe, Windows 10 и 11</span></a>
+      <a class="dl" data-os="mac" href="https://github.com/ant1kk11/warrantly/releases/latest/download/Warrantly.dmg"><svg><use href="#p-mac"/></svg><b>macOS</b><span>Образ .dmg для Intel и Apple Silicon</span></a>
+      <a class="dl" data-os="linux" href="https://github.com/ant1kk11/warrantly/releases/latest/download/Warrantly.AppImage"><svg><use href="#p-linux"/></svg><b>Linux</b><span>AppImage, запускается без установки</span></a>
+      <a class="dl" data-os="android" href="https://github.com/ant1kk11/warrantly/releases/latest/download/Warrantly.apk"><svg><use href="#p-android"/></svg><b>Android</b><span>Файл .apk, Android 7 и новее</span></a>
+      <a class="dl" data-os="ios" href="#iphone"><svg><use href="#p-ios"/></svg><b>iPhone и iPad</b><span>Через Safari: «На экран „Домой“»</span></a>
+      <a class="dl" data-os="web" href="https://claude.ai/artifact/AjRYvdb7QW4nmPnU1dhXxk" data-app><svg><use href="#p-web"/></svg><b>В браузере</b><span>На любом устройстве, без установки</span></a>
+    </div>
+    <p class="dl-note" id="iphone">На iPhone откройте приложение в Safari, нажмите «Поделиться» и выберите «На экран „Домой“» — появится значок, приложение откроется без адресной строки и будет работать без интернета. Для Android: при установке .apk телефон попросит разрешить установку из этого источника. На Mac при первом запуске нажмите на значок правой кнопкой и выберите «Открыть».</p>
+  </div>
+</section>
+
+<section class="slide s-faq">
+  <div class="inner">
+    <h2 class="h2">Частые вопросы</h2>
+    <div class="faq">
+      <details open><summary>Где хранятся мои чеки?</summary><p>Только на вашем устройстве — в памяти приложения или браузера. На сервер ничего не отправляется, регистрация не нужна. Чтобы перенести чеки на другое устройство, сохраните копию в настройках и загрузите её там.</p></details>
+      <details><summary>Сколько это стоит?</summary><p>Бесплатно, без рекламы и подписок.</p></details>
+      <details><summary>Что будет, если потерять телефон?</summary><p>Чеки останутся только в резервной копии, поэтому время от времени сохраняйте её: Настройки → Резервная копия. Файл можно держать в облаке или на компьютере.</p></details>
+      <details><summary>Можно ли закрыть приложение паролем?</summary><p>Да, в настройках можно включить 4-значный код. Приложение спросит его при открытии и после минуты в фоне.</p></details>
+      <details><summary>Как приходят напоминания?</summary><p>На Android и в версии для компьютера — системными уведомлениями. На iPhone и в браузере надёжнее добавить сроки в календарь: кнопка «Всё в календарь» в разделе «Сроки».</p></details>
+      <details><summary>Претензия из приложения — это юридическая консультация?</summary><p>Нет. Это шаблон по Закону о защите прав потребителей с вашими данными. В сложной ситуации лучше обратиться к юристу или в Роспотребнадзор.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="slide s7" id="start">
+  <div class="inner">
+    <svg class="big-logo"><use href="#logo"/></svg>
+    <h2>Сохраните первый чек сегодня</h2>
+    <p>Пока он ещё читается. Это займёт меньше минуты.</p>
+    <a class="cta big" href="https://claude.ai/artifact/AjRYvdb7QW4nmPnU1dhXxk" data-app>Открыть Warrantly</a>
+    <small>Справочные сведения о законе не являются юридической консультацией.</small>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const deck=document.getElementById('deck');
+const slides=[...deck.querySelectorAll('.slide')];
+const cur=document.getElementById('cur'),bar=document.getElementById('progress');
+let idx=0;
+document.getElementById('tot').textContent=slides.length;
+// ссылки на приложение: на GitHub Pages — локальная копия, иначе опубликованная версия
+const onPages=/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+if(onPages)document.querySelectorAll('[data-app]').forEach(a=>a.href='app/');
+// живое демо в телефоне
+{const scr=document.getElementById('liveScr');
+ const tryDemo=()=>{if(!onPages||innerWidth<380)return;const f=document.createElement('iframe');f.src='app/index.html?demo';f.title='Демо Warrantly';f.loading='lazy';f.onload=()=>{const fb=scr.querySelector('.fallback');fb&&fb.remove()};scr.prepend(f)};
+ tryDemo();}
+// подсветить устройство посетителя
+{const ua=navigator.userAgent,pl=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
+ const os=/Android/i.test(ua)?'android':/iPhone|iPad|iPod/.test(ua)||(/Mac/.test(pl)&&navigator.maxTouchPoints>1)?'ios':/Win/i.test(pl)?'win':/Mac/i.test(pl)?'mac':/Linux/i.test(pl)?'linux':'web';
+ const el=document.querySelector(`.dl[data-os="${os}"]`);if(el){el.classList.add('me');el.parentNode.prepend(el)}}
+const goto=i=>{i=Math.max(0,Math.min(slides.length-1,i));slides[i].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){idx=slides.indexOf(e.target);cur.textContent=idx+1;bar.style.width=((idx+1)/slides.length*100)+'%';document.getElementById('bar').classList.toggle('dark',e.target.matches('.s1,.s7,.s-dl'));e.target.querySelectorAll('.reveal').forEach(r=>r.classList.add('in'));if(e.target.classList.contains('s2'))setTimeout(()=>document.getElementById('faded').classList.add('show'),300)}})},{root:deck,threshold:.5});
+slides.forEach(s=>io.observe(s));
+document.getElementById('prev').addEventListener('click',()=>goto(idx-1));
+document.getElementById('next').addEventListener('click',()=>goto(idx+1));
+document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>goto(+b.dataset.goto)));
+addEventListener('keydown',e=>{if(['ArrowDown','PageDown',' ','ArrowRight'].includes(e.key)){e.preventDefault();goto(idx+1)}if(['ArrowUp','PageUp','ArrowLeft'].includes(e.key)){e.preventDefault();goto(idx-1)}if(e.key==='Home')goto(0);if(e.key==='End')goto(slides.length-1)});
+}
+</script>
+</body>
+</html>

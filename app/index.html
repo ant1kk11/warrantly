@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2B34D9">
+<title>Warrantly</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE   спокойный, деловой, как хороший кассир: коротко и по делу
+IDEA    гарантийный талон с синей печатью и отрывным корешком
+PICTURE карточка-чек с перфорацией; корешок показывает, сколько дней осталось
+COLOUR  бумага, чернильный ультрамарин печати, жёлтый «скоро», кирпичный «истекла»
+TYPE    Unbounded для цифр и заголовков, Onest для текста
+*/
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#E9EBE4,#0D0F2B);
+  --paper:light-dark(#FFFFFF,#171A44);
+  --paper2:light-dark(#F5F6F1,#1E2254);
+  --ink:light-dark(#1A1C2E,#ECEDFA);
+  --mute:light-dark(#62667A,#A3A7D0);
+  --line:light-dark(#D5D8CE,#2D3270);
+  --stamp:light-dark(#2B34D9,#7D84FF);
+  --stamp-ink:light-dark(#FFFFFF,#0D0F2B);
+  --soon:#F5C518;
+  --soon-ink:#2A2300;
+  --gone:light-dark(#B8432C,#E2735C);
+  --shadow:light-dark(0 1px 0 #CFd2C6,0 1px 0 #070820);
+  --r:14px;
+  --display:"Unbounded","Arial Black",system-ui,sans-serif;
+  --body:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--stamp);outline-offset:2px;border-radius:6px}
+h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- shell ---------- */
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.rail{position:sticky;top:0;height:100vh;padding:28px 18px;display:flex;flex-direction:column;gap:6px;border-right:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;padding:0 10px 26px;font-family:var(--display);font-weight:600;font-size:21px;letter-spacing:-.04em;text-decoration:none;color:var(--ink)}
+.brand svg{width:36px;height:36px;flex:none}
+.nav{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;border:0;background:none;text-align:left;font-weight:500;color:var(--mute)}
+.nav svg{width:22px;height:22px;flex:none}
+.nav:hover{color:var(--ink);background:var(--paper2)}
+.nav[aria-current=page]{color:var(--ink);background:var(--paper);box-shadow:var(--shadow)}
+.nav .badge{margin-left:auto;background:var(--soon);color:var(--soon-ink);font-size:12px;font-weight:700;border-radius:20px;padding:1px 8px}
+.rail .add{margin-top:14px}
+.rail-foot{margin-top:auto;font-size:13px;color:var(--mute);padding:0 12px}
+.rail-foot kbd{font-family:var(--body);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:12px}
+main{padding:clamp(18px,3.4vw,44px) clamp(16px,4vw,56px) 120px;max-width:1180px;width:100%}
+.tabbar{display:none}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font-weight:600;text-decoration:none}
+.btn svg{width:20px;height:20px}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--stamp);color:var(--stamp-ink);border-color:var(--stamp)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:none}
+.btn.danger{color:var(--gone)}
+.btn.danger:hover{border-color:var(--gone)}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:0;background:none;display:grid;place-items:center;color:var(--ink)}
+.icon-btn:hover{background:var(--paper2)}
+.icon-btn svg{width:22px;height:22px}
+
+/* ---------- safe (home) ---------- */
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;margin-bottom:26px}
+.head h1{font-size:clamp(30px,4.2vw,46px)}
+.head p{margin:8px 0 0;color:var(--mute);max-width:52ch}
+.total{text-align:right}
+.total .num{font-size:clamp(26px,3.4vw,38px);display:block;color:var(--stamp)}
+.total span{color:var(--mute);font-size:14px}
+
+.alert{display:flex;gap:14px;align-items:center;background:var(--soon);color:var(--soon-ink);border-radius:var(--r);padding:14px 18px;margin-bottom:22px;border:0;width:100%;text-align:left}
+.alert b{font-weight:700}
+.alert .num{font-size:24px}
+.alert svg{width:26px;height:26px;flex:none}
+
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.search{flex:1 1 260px;position:relative}
+.search input{width:100%;height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);padding:0 14px 0 44px;font-size:16px}
+.search input:focus{outline:none;border-color:var(--stamp)}
+.search svg{position:absolute;left:14px;top:13px;width:22px;height:22px;color:var(--mute)}
+.seg{display:flex;background:var(--paper2);border-radius:12px;padding:4px;gap:2px;overflow-x:auto}
+.seg button{border:0;background:none;border-radius:9px;padding:0 14px;min-height:40px;font-weight:500;color:var(--mute);white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:var(--shadow)}
+select.sort{height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);padding:0 12px;font-size:15px}
+
+/* ---------- ticket ---------- */
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:14px}
+.ticket{--c:var(--stamp);--ci:var(--stamp-ink);position:relative;display:grid;grid-template-columns:minmax(0,1fr) 118px;background:var(--paper);border-radius:var(--r);border:0;padding:0;text-align:left;box-shadow:var(--shadow);
+  -webkit-mask:radial-gradient(circle 9px at calc(100% - 118px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at calc(100% - 118px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat;
+  mask:radial-gradient(circle 9px at calc(100% - 118px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at calc(100% - 118px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat;
+  transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.ticket:hover{transform:translateY(-2px)}
+.ticket:active{transform:scale(.985)}
+.ticket.soon{--c:var(--soon);--ci:var(--soon-ink)}
+.ticket.gone{--c:var(--line);--ci:var(--mute)}
+.t-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:3px;position:relative}
+.t-cat{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute)}
+.t-cat svg{width:18px;height:18px}
+.t-name{font-family:var(--display);font-weight:600;font-size:18px;line-height:1.2;letter-spacing:-.02em;margin:4px 0 2px;overflow-wrap:anywhere}
+.t-meta{font-size:14px;color:var(--mute)}
+.t-price{margin-top:auto;padding-top:10px;font-weight:600}
+.t-bar{height:4px;border-radius:4px;background:var(--paper2);margin-top:10px;overflow:hidden}
+.t-bar i{display:block;height:100%;background:var(--c)}
+.ticket.gone .t-bar i{background:var(--mute)}
+.t-stub{background:var(--c);color:var(--ci);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 8px;border-left:2px dashed color-mix(in srgb,var(--paper) 70%,transparent)}
+.t-stub .num{font-size:30px;line-height:1}
+.t-stub small{font-size:13px;margin-top:4px;line-height:1.2}
+.ticket.gone .t-stub{background:repeating-linear-gradient(-45deg,var(--paper2) 0 8px,var(--paper) 8px 16px)}
+.ret{position:absolute;right:12px;top:12px;font-size:12px;font-weight:600;border:1.5px solid var(--stamp);color:var(--stamp);border-radius:20px;padding:1px 8px;transform:rotate(-4deg)}
+.thumb{position:absolute;right:14px;bottom:14px;width:46px;height:46px;border-radius:8px;object-fit:cover;border:2px solid var(--paper)}
+
+.empty{background:var(--paper);border-radius:var(--r);padding:42px 24px;text-align:center;display:grid;justify-items:center;gap:12px}
+.empty svg{width:96px;height:96px}
+.empty h2{font-size:22px}
+.empty p{margin:0;color:var(--mute);max-width:40ch}
+
+/* ---------- timeline ---------- */
+.month{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;padding:22px 0;border-top:1px solid var(--line)}
+.month h2{font-size:20px;position:sticky;top:20px;align-self:start}
+.month h2 small{display:block;font-family:var(--body);font-weight:500;font-size:14px;color:var(--mute);letter-spacing:0;margin-top:4px}
+.month.now h2{color:var(--stamp)}
+.ev{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--paper);margin-bottom:8px;border:0;width:100%;text-align:left}
+.ev:hover{outline:1.5px solid var(--line)}
+.ev .day{font-family:var(--display);font-size:24px;text-align:center;line-height:1}
+.ev .day small{display:block;font-family:var(--body);font-size:12px;color:var(--mute);margin-top:3px}
+.ev b{font-weight:600;display:block}
+.ev span{font-size:14px;color:var(--mute)}
+.pill{font-size:12px;font-weight:700;border-radius:20px;padding:3px 10px;white-space:nowrap}
+.pill.w{background:var(--stamp);color:var(--stamp-ink)}
+.pill.r{border:1.5px solid var(--stamp);color:var(--stamp)}
+.pill.s{background:var(--soon);color:var(--soon-ink)}
+.pill.g{background:var(--paper2);color:var(--mute)}
+
+/* ---------- detail ---------- */
+.back{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--mute);font-weight:500;padding:8px 0;margin-bottom:14px;min-height:44px}
+.back svg{width:20px;height:20px}
+.back:hover{color:var(--ink)}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"hero side" "repairs side" "photos side" "rows side";gap:16px 22px;align-items:start}
+.dgrid>.d-hero{grid-area:hero}.dgrid>.side{grid-area:side;grid-row:1/span 4}.dgrid>.ph{grid-area:photos}.dgrid>.rw{grid-area:rows}
+.card{background:var(--paper);border-radius:var(--r);padding:22px;box-shadow:var(--shadow)}
+.d-hero{--c:var(--stamp);display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:16px;align-items:center}
+.d-hero.soon{--c:var(--soon)}
+.d-hero.gone{--c:var(--mute)}
+.d-hero h1{font-size:clamp(24px,3vw,34px);margin:6px 0 8px;overflow-wrap:anywhere}
+.gauge{position:relative;width:170px;aspect-ratio:1}
+.gauge svg{width:100%;height:100%;transform:rotate(-90deg)}
+.gauge .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.gauge .num{font-size:38px;line-height:1}
+.gauge small{color:var(--mute);font-size:13px;margin-top:4px}
+.gauge circle.fg{transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)}
+.deadlines{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.dl{border-radius:12px;padding:12px 14px;background:var(--paper2)}
+.dl span{font-size:13px;color:var(--mute);display:block}
+.dl b{font-weight:600}
+.dl.off b{text-decoration:line-through;color:var(--mute)}
+.rows{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0}
+.rows dt,.rows dd{padding:11px 0;border-bottom:1px dashed var(--line);margin:0}
+.rows dt{color:var(--mute);padding-right:18px}
+.rows dd{text-align:right;font-weight:500;overflow-wrap:anywhere}
+.rows dt:last-of-type,.rows dd:last-of-type{border-bottom:0}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:12px}
+.photos button{aspect-ratio:3/4;border-radius:10px;border:0;padding:0;overflow:hidden;background:var(--paper2)}
+.photos img{width:100%;height:100%;object-fit:cover;display:block}
+.photos .addp{border:2px dashed var(--line);background:none;display:grid;place-items:center;color:var(--mute);font-size:13px;font-weight:600}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.actions .wide{grid-column:1/-1}
+.side h3{font-size:18px !important;font-size:16px;margin-bottom:10px}
+.law{font-size:15px;color:var(--mute)}
+.law p{margin:0 0 10px}
+.law b{color:var(--ink);font-weight:600}
+.sec-title{font-size:16px;margin:0 0 4px}
+
+/* ---------- sheet / dialog ---------- */
+.scrim{position:fixed;inset:0;background:rgb(10 12 40/.45);z-index:40;opacity:0;transition:opacity .25s;pointer-events:none}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:50;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--bg);transform:translateX(105%);transition:transform .42s cubic-bezier(.2,.9,.2,1);display:flex;flex-direction:column;box-shadow:-20px 0 60px rgb(0 0 0/.18)}
+.sheet.on{transform:none}
+.sheet header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 10px;padding-top:calc(18px + var(--safe-t))}
+.sheet header h2{font-size:22px}
+.sheet .body{overflow:auto;padding:6px 22px 24px;flex:1}
+.sheet footer{padding:14px 22px calc(14px + var(--safe-b));display:flex;gap:10px;border-top:1px solid var(--line);background:var(--bg)}
+.sheet footer .btn{flex:1;white-space:nowrap;padding:0 12px}
+.drop{border:2px dashed var(--line);border-radius:var(--r);padding:18px;text-align:center;color:var(--mute);display:grid;gap:8px;justify-items:center;transition:border-color .2s,background .2s}
+.drop.over{border-color:var(--stamp);background:color-mix(in srgb,var(--stamp) 8%,transparent)}
+.drop svg{width:34px;height:34px;color:var(--stamp)}
+.drop .btn{min-height:40px}
+.prev{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.prev div{position:relative;width:72px;height:72px}
+.prev img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.prev button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:2px solid var(--bg);background:var(--ink);color:var(--bg);font-size:14px;line-height:1;padding:0}
+.f{display:grid;gap:6px;margin-top:16px}
+.f label{font-weight:600;font-size:14px}
+.f .hint{font-size:13px;color:var(--mute)}
+.f input,.f select,.f textarea{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);padding:10px 14px;font-size:16px}
+.f textarea{min-height:90px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--stamp)}
+.f input[aria-invalid=true]{border-color:var(--gone)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;border-radius:20px;border:1.5px solid var(--line);background:var(--paper);padding:0 14px;font-weight:500;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.chips button svg{width:18px;height:18px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.letter{background:var(--paper);border-radius:6px;padding:26px 24px;font-size:14.5px;line-height:1.6;white-space:pre-wrap;box-shadow:var(--shadow);margin-top:18px;font-family:"Times New Roman",Georgia,serif;color:light-dark(#111,#ECEDFA)}
+
+.dialog{position:fixed;z-index:110;left:50%;top:50%;width:min(420px,calc(100% - 32px));transform:translate(-50%,-46%) scale(.96);opacity:0;pointer-events:none;background:var(--paper);border-radius:18px;padding:24px;transition:.22s cubic-bezier(.2,.9,.2,1)}
+.dialog.on{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
+.dialog h2{font-size:20px;margin-bottom:8px}
+.dialog p{margin:0 0 18px;color:var(--mute)}
+.dialog .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+
+.lightbox{position:fixed;inset:0;z-index:70;background:rgb(6 7 25/.92);display:none;place-items:center;padding:20px}
+.lightbox.on{display:grid;animation:fade .2s}
+.lightbox img{max-width:100%;max-height:100%;border-radius:8px;animation:zoom .3s cubic-bezier(.2,.9,.2,1)}
+.lightbox button{position:absolute;top:calc(14px + var(--safe-t));right:14px;color:#fff}
+
+.toast{position:fixed;z-index:80;left:50%;bottom:calc(24px + var(--safe-b));transform:translate(-50%,140%);background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px 12px 18px;display:flex;gap:14px;align-items:center;transition:transform .35s cubic-bezier(.2,.9,.2,1),opacity .25s;max-width:calc(100% - 24px);font-weight:500;opacity:0;pointer-events:none}
+.toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.toast button{border:0;background:none;color:var(--soon);font-weight:700;min-height:36px;padding:0 6px}
+
+/* печать «Сохранено» */
+.stampfx{position:fixed;z-index:90;inset:0;display:grid;place-items:center;pointer-events:none}
+.stampfx svg{width:min(260px,60vw);color:var(--stamp);animation:slam .9s cubic-bezier(.2,.9,.25,1) forwards}
+
+/* настройки */
+.set{display:grid;gap:16px;max-width:760px}
+.set .card h2{font-size:18px;margin-bottom:4px}
+.set .card>p{margin:0 0 14px;color:var(--mute);font-size:15px}
+.set .btns{display:flex;flex-wrap:wrap;gap:10px}
+
+/* ремонты */
+.dgrid>.rp{grid-area:repairs}
+.rp-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.rp-now{margin-top:14px;border-radius:12px;padding:14px 16px;background:color-mix(in srgb,var(--stamp) 9%,var(--paper))}
+.rp-now.late{background:color-mix(in srgb,var(--gone) 12%,var(--paper))}
+.rp-now .num{font-size:28px}
+.rp-bar{height:8px;border-radius:8px;background:var(--paper2);overflow:hidden;margin:10px 0}
+.rp-bar i{display:block;height:100%;background:var(--stamp)}
+.rp-now.late .rp-bar i{background:var(--gone)}
+.rp-now p{margin:0 0 10px;font-size:15px}
+.rp-list{margin:12px 0 0;padding:0;list-style:none}
+.rp-list li{padding:10px 0;border-top:1px dashed var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:15px}
+.rp-list span{color:var(--mute);font-size:14px}
+.rp-empty{color:var(--mute);font-size:15px;margin:8px 0 0}
+.ret.repair{border-color:var(--gone);color:var(--gone)}
+.dl small{display:block;font-size:12px;color:var(--stamp);font-weight:600;margin-top:2px}
+/* замок */
+.lock{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center}
+.lock.on{display:grid;animation:fade .25s}
+.lock svg.lg{width:64px;height:64px}
+.lock h2{font-size:22px}
+.lock p{margin:-8px 0 0;color:var(--mute);font-size:15px;max-width:30ch}
+.dots{display:flex;gap:14px;margin:6px 0}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);transition:background .15s,transform .15s}
+.dots i.f{background:var(--ink);transform:scale(1.1)}
+.dots.err{animation:shake .4s}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px}
+.pad button{width:72px;height:72px;border-radius:50%;border:0;background:var(--paper);font-family:var(--display);font-size:24px;box-shadow:var(--shadow)}
+.pad button:active{background:var(--paper2);transform:scale(.95)}
+.pad button.blank{visibility:hidden}
+.pad button.bk{background:none;box-shadow:none;font-size:20px}
+.lock .link{border:0;background:none;color:var(--mute);text-decoration:underline;min-height:44px}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+/* печать */
+#print{display:none}
+@media print{
+  body{background:#fff;color:#000}
+  .shell,.tabbar,.scrim,.sheet,.dialog,.lightbox,.toast,.lock,.stampfx{display:none !important}
+  #print{display:block;font:12pt/1.5 "Times New Roman",serif}
+  #print h1{font:600 18pt/1.2 Arial,sans-serif;margin:0 0 6pt}
+  #print table{border-collapse:collapse;width:100%;margin:10pt 0}
+  #print td{border-bottom:1px solid #999;padding:4pt 0;vertical-align:top}
+  #print td:first-child{color:#555;width:38%}
+  #print pre{white-space:pre-wrap;font:inherit;page-break-before:always}
+  #print img{max-width:100%;max-height:24cm;display:block;margin:0 auto;page-break-before:always}
+}
+.qrnote{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--stamp);font-weight:600}
+@keyframes slam{0%{transform:scale(2.2) rotate(-24deg);opacity:0}35%{transform:scale(.94) rotate(-11deg);opacity:1}48%{transform:scale(1.03) rotate(-12deg)}75%{transform:scale(1) rotate(-12deg);opacity:1}100%{transform:scale(1) rotate(-12deg);opacity:0}}
+@keyframes tear{0%{transform:none}25%{transform:rotate(-2deg) translateY(-6px)}100%{transform:rotate(9deg) translate(40px,140px);opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}}
+@keyframes zoom{from{transform:scale(.9);opacity:0}}
+.tearing{animation:tear .55s cubic-bezier(.5,0,.75,0) forwards;pointer-events:none}
+.enter>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) backwards}
+.enter>*:nth-child(2){animation-delay:.04s}.enter>*:nth-child(3){animation-delay:.08s}.enter>*:nth-child(4){animation-delay:.12s}.enter>*:nth-child(5){animation-delay:.16s}.enter>*:nth-child(6){animation-delay:.2s}.enter>*:nth-child(n+7){animation-delay:.24s}
+
+/* view transitions */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.32s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(root){animation-name:vt-out}
+::view-transition-new(root){animation-name:vt-in}
+.vt-back::view-transition-old(root){animation-name:vt-out-r}
+.vt-back::view-transition-new(root){animation-name:vt-in-r}
+::view-transition-group(*){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.85,.2,1)}
+@keyframes vt-out{to{opacity:0;transform:translateX(-24px)}}
+@keyframes vt-in{from{opacity:0;transform:translateX(24px)}}
+@keyframes vt-out-r{to{opacity:0;transform:translateX(24px)}}
+@keyframes vt-in-r{from{opacity:0;transform:translateX(-24px)}}
+.rail,.tabbar{view-transition-name:chrome}
+
+@media (max-width:980px){.dgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "side" "repairs" "photos" "rows"}.dgrid>.side{grid-row:auto}}
+@media (max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .rail{display:none}
+  main{padding:calc(16px + var(--safe-t)) 16px calc(110px + var(--safe-b))}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;z-index:30;left:10px;right:10px;bottom:calc(10px + var(--safe-b));background:var(--paper);border-radius:20px;padding:6px;box-shadow:0 10px 30px rgb(10 12 40/.16),var(--shadow);align-items:center}
+  .tabbar button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mute);min-height:52px;padding:6px 0;position:relative}
+  .tabbar button svg{width:24px;height:24px}
+  .tabbar button[aria-current=page]{color:var(--stamp)}
+  .tabbar .fab{width:58px;height:58px;border-radius:18px;background:var(--stamp);color:var(--stamp-ink);justify-self:center;display:grid;place-items:center;margin-top:-26px;box-shadow:0 8px 20px color-mix(in srgb,var(--stamp) 45%,transparent)}
+  .tabbar .fab svg{width:28px;height:28px}
+  .tabbar .dot{position:absolute;top:6px;left:calc(50% + 6px);width:9px;height:9px;border-radius:50%;background:var(--soon);border:2px solid var(--paper)}
+  .head{grid-template-columns:minmax(0,1fr)}
+  .total{text-align:left;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .toast{bottom:calc(96px + var(--safe-b))}
+  .sheet{top:auto;left:0;width:100%;height:min(92vh,100%);border-radius:22px 22px 0 0;transform:translateY(105%)}
+  .sheet::before{content:"";width:40px;height:5px;border-radius:5px;background:var(--line);margin:10px auto 0}
+  .sheet header{padding-top:10px}
+  .month{grid-template-columns:minmax(0,1fr);gap:10px}
+  .month h2{position:static}
+  .brand-m{display:flex !important}
+}
+.brand-m{display:none;align-items:center;gap:8px;font-family:var(--display);font-weight:600;font-size:18px;letter-spacing:-.04em;margin-bottom:18px}
+.brand-m svg{width:30px;height:30px}
+@media (max-width:520px){
+  .ticket{grid-template-columns:minmax(0,1fr) 96px;-webkit-mask-position:top,bottom;
+    -webkit-mask-image:radial-gradient(circle 9px at calc(100% - 96px) 0,#0000 98%,#000),radial-gradient(circle 9px at calc(100% - 96px) 100%,#0000 98%,#000);
+    mask-image:radial-gradient(circle 9px at calc(100% - 96px) 0,#0000 98%,#000),radial-gradient(circle 9px at calc(100% - 96px) 100%,#0000 98%,#000)}
+  .t-stub .num{font-size:26px}
+  .d-hero{grid-template-columns:minmax(0,1fr)}
+  .gauge{width:150px;justify-self:center;order:-1}
+  .deadlines,.two,.actions{grid-template-columns:minmax(0,1fr)}
+  .tools .seg{width:100%}
+  select.sort{width:100%}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="#2B34D9"/><path d="M30 26a6 6 0 0 1 6-6h48a6 6 0 0 1 6 6v58L75 99 60 86 45 99 30 84Z" fill="#fff"/><rect x="40" y="33" width="28" height="5" rx="2.5" fill="#2B34D9"/><rect x="40" y="44" width="18" height="5" rx="2.5" fill="#2B34D9" opacity=".45"/><circle cx="72" cy="64" r="11" fill="none" stroke="#F5C518" stroke-width="5"/><path d="M67 64l3.5 3.5L77 61" fill="none" stroke="#2B34D9" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <g id="i-defs" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="i-safe" viewBox="0 0 24 24"><path d="M5 3h14v17l-3.5-2.5L12 20l-3.5-2.5L5 20Z"/><path d="M9 8h6M9 12h4"/></symbol>
+  <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="i-time" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h2M8 17h5"/></symbol>
+  <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="i-set" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></symbol>
+  <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="i-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6Z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></symbol>
+  <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></symbol>
+  <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="c-tech" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 9h14M8 6h1M8 12v3"/></symbol>
+  <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="c-elec" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="11" rx="2"/><path d="M2 19h20"/></symbol>
+  <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="c-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+  <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="c-tool" viewBox="0 0 24 24"><path d="M3 10h11v5H3ZM14 11h4l3 2-3 2h-4M6 15v5h4v-5"/></symbol>
+  <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="c-home" viewBox="0 0 24 24"><path d="M4 18v-6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v6M2 14h20v4H2ZM5 18v2M19 18v2"/></symbol>
+  <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="c-wear" viewBox="0 0 24 24"><path d="M3 17l3-9 4 2 3-4 2 1-1 5 6 2v3Z"/></symbol>
+  <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="c-other" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9Z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+  </g>
+  <symbol id="seal" viewBox="0 0 200 200"><defs><path id="ring" d="M100 100m-70 0a70 70 0 1 1 140 0a70 70 0 1 1-140 0"/></defs><g fill="none" stroke="currentColor"><circle cx="100" cy="100" r="92" stroke-width="7"/><circle cx="100" cy="100" r="52" stroke-width="3"/></g><text font-family="Unbounded,Arial Black,sans-serif" font-weight="700" font-size="17" letter-spacing="3" fill="currentColor"><textPath href="#ring">WARRANTLY ✦ ЧЕК СОХРАНЁН ✦ ГАРАНТИЯ ПОД ЗАЩИТОЙ ✦</textPath></text><path d="M78 101l15 15 30-32" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="shell">
+  <aside class="rail" aria-label="Разделы">
+    <a class="brand" href="#safe"><svg><use href="#logo"/></svg>warrantly</a>
+    <button class="nav" data-go="safe"><svg><use href="#i-safe"/></svg>Мои чеки<span class="badge" id="badge" hidden></span></button>
+    <button class="nav" data-go="timeline"><svg><use href="#i-time"/></svg>Сроки</button>
+    <button class="nav" data-go="settings"><svg><use href="#i-set"/></svg>Настройки</button>
+    <button class="btn primary add" data-act="new"><svg><use href="#i-plus"/></svg>Добавить чек</button>
+    <div class="rail-foot"><kbd>N</kbd> новый чек, <kbd>/</kbd> поиск. Можно вставить фото чека из буфера: <kbd>Ctrl</kbd>+<kbd>V</kbd></div>
+  </aside>
+  <main id="view" tabindex="-1"></main>
+</div>
+
+<nav class="tabbar" aria-label="Разделы">
+  <button data-go="safe"><svg><use href="#i-safe"/></svg>Чеки<i class="dot" id="dot" hidden></i></button>
+  <button data-go="timeline"><svg><use href="#i-time"/></svg>Сроки</button>
+  <button class="fab" data-act="new" aria-label="Добавить чек"><svg><use href="#i-plus"/></svg></button>
+  <button data-act="focus-search"><svg><use href="#i-search"/></svg>Поиск</button>
+  <button data-go="settings"><svg><use href="#i-set"/></svg>Ещё</button>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"></section>
+<div class="dialog" id="dialog" role="alertdialog" aria-modal="true"></div>
+<div class="lightbox" id="lightbox"><button class="icon-btn" data-act="close-lightbox" aria-label="Закрыть"><svg><use href="#i-x"/></svg></button><img alt="Фото чека"></div>
+<div class="toast" id="toast" role="status"><span></span><button hidden></button></div>
+<div class="lock" id="lock" role="dialog" aria-modal="true" aria-labelledby="lockTitle"><svg class="lg"><use href="#logo"/></svg><h2 id="lockTitle">Введите код</h2><p id="lockSub"></p><div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+<div class="pad"></div><button class="link" data-act="pin-forgot" id="pinForgot">Забыли код?</button><button class="link" data-act="pin-cancel" id="pinCancel" hidden>Отмена</button></div>
+<div id="print" aria-hidden="true"></div>
+<input type="file" id="file" accept="image/*,application/pdf" multiple hidden>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+{
+/* ================= данные ================= */
+const CATS={tech:'Бытовая техника',elec:'Компьютеры',phone:'Смартфоны и гаджеты',home:'Мебель',tool:'Инструменты',wear:'Одежда и обувь',other:'Другое'};
+const DEMANDS={repair:'безвозмездно устранить недостаток товара (ст. 18, 20 Закона). Срок устранения недостатка не может превышать 45 дней',replace:'заменить товар на товар этой же марки (модели, артикула) (ст. 18, 21 Закона) в течение 7 дней, а при необходимости дополнительной проверки качества — в течение 20 дней',refund:'отказаться от исполнения договора купли-продажи и вернуть уплаченную за товар сумму (ст. 18, 22 Закона) в течение 10 дней',discount:'соразмерно уменьшить покупную цену товара (ст. 18, 22 Закона) в течение 10 дней'};
+DEMANDS.late='в связи с нарушением установленного срока устранения недостатка (ст. 20 Закона) вернуть уплаченную за товар сумму (ст. 18, 22 Закона), а также выплатить неустойку в размере 1% цены товара за каждый день просрочки (ст. 23 Закона)';
+const DEMAND_LABEL={repair:'Ремонт',replace:'Замена',refund:'Возврат денег',discount:'Скидка',late:'Сорван срок ремонта'};
+const PRESETS=[[0,'Нет'],[6,'6 мес'],[12,'1 год'],[24,'2 года'],[36,'3 года']];
+const MONTHS=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+const MONTHS_G=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const DEMO=/[?&]demo\b/.test(location.search);
+const DB_NAME=DEMO?'warrantly-demo':'warrantly',STORE='items';
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rub=n=>new Intl.NumberFormat('ru-RU').format(Math.round(+n||0))+'\u00a0₽';
+const plural=(n,f)=>{n=Math.abs(n)%100;const a=n%10;return f[n>10&&n<20?2:a>1&&a<5?1:a===1?0:2]};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse=s=>{const [y,m,d]=(s||'').split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const addMonths=(d,m)=>{const r=new Date(d);const day=r.getDate();r.setDate(1);r.setMonth(r.getMonth()+m);r.setDate(Math.min(day,new Date(r.getFullYear(),r.getMonth()+1,0).getDate()));return r};
+const addDays=(d,n)=>{const r=new Date(d);r.setDate(r.getDate()+n);return r};
+const diff=(a,b)=>Math.round((b-a)/864e5);
+const human=d=>`${d.getDate()} ${MONTHS_G[d.getMonth()]} ${d.getFullYear()}`;
+const term=m=>m%12===0?`${m/12} ${plural(m/12,['год','года','лет'])}`:`${m} ${plural(m,['месяц','месяца','месяцев'])}`;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+const LSP=DEMO?'wd.':'w.';
+const ls={get(k,d){try{const v=localStorage.getItem(LSP+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(LSP+k,JSON.stringify(v))}catch{}}};
+const settings=Object.assign({remind:14,theme:'auto',profile:{fio:'',addr:'',phone:''},sort:'left',notified:{}},ls.get('settings',{}));
+const saveSettings=()=>ls.set('settings',settings);
+
+let db=null;
+function openDB(){return new Promise(res=>{try{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:'id'});r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>res()}catch{res()}})}
+function tx(mode,fn){return new Promise(res=>{if(!db)return res(null);try{const t=db.transaction(STORE,mode);const s=t.objectStore(STORE);const r=fn(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>res(null)}catch{res(null)}})}
+const store={all:()=>tx('readonly',s=>s.getAll()),put:it=>tx('readwrite',s=>s.put(it)),del:id=>tx('readwrite',s=>s.delete(id)),clear:()=>tx('readwrite',s=>s.clear())};
+
+let items=[];
+function compute(it){
+  const p=parse(it.purchaseDate),t=today();
+  const reps=it.repairs||[];
+  const ext=reps.reduce((s,r)=>s+Math.max(0,diff(parse(r.from),r.to?parse(r.to):t)),0);
+  const activeRepair=reps.find(r=>!r.to)||null;
+  const repairDays=activeRepair?diff(parse(activeRepair.from),t):0;
+  const wEnd=addDays(addMonths(p,+it.warrantyMonths||0),it.warrantyMonths?ext:0);
+  const rEnd=addDays(p,+it.returnDays||0);
+  const total=Math.max(1,diff(p,wEnd));
+  const left=diff(t,wEnd);
+  const rLeft=it.returnDays?diff(t,rEnd):-1;
+  const status=!it.warrantyMonths?(rLeft>=0?'ret':'gone'):left<0?'gone':left<=settings.remind?'soon':'ok';
+  return {...it,p,wEnd,rEnd,left,rLeft,status,ext,activeRepair,repairDays,frac:Math.min(1,Math.max(0,1-left/total))};
+}
+
+function demo(){
+  const t=today(),d=n=>iso(addDays(t,-n));
+  return [
+    {name:'Холодильник Bosch KGN39VL25R',store:'М.Видео',category:'tech',price:62990,purchaseDate:d(400),warrantyMonths:24,returnDays:0,serial:'FD 9812 004417',notes:'Доставка и подъём оплачены отдельно'},
+    {name:'Ноутбук Lenovo IdeaPad 5 Pro',store:'DNS',category:'elec',price:84990,purchaseDate:d(352),warrantyMonths:12,returnDays:0,serial:'PF3KQ7Z1',notes:'Расширенная гарантия не покупалась'},
+    {name:'Кроссовки ASICS Gel-Kayano 30',store:'Спортмастер',category:'wear',price:15999,purchaseDate:d(5),warrantyMonths:0,returnDays:14,serial:'',notes:'Размер 42, если жмут — вернуть'},
+    {name:'Перфоратор Makita HR2470',store:'Леруа Мерлен',category:'tool',price:12490,purchaseDate:d(120),warrantyMonths:36,returnDays:14,serial:'HR2470-4410923',notes:''},
+    {name:'Наушники Sony WH-1000XM5',store:'Ozon',category:'phone',price:27990,purchaseDate:d(460),warrantyMonths:12,returnDays:0,serial:'5512839',notes:'Левая чашка поскрипывает'},
+    {name:'Кресло Бюрократ CH-899',store:'Wildberries',category:'home',price:13450,purchaseDate:d(170),warrantyMonths:6,returnDays:7,serial:'',notes:''}
+  ].map((x,i)=>({...x,id:'demo'+i,photos:[],repairs:i===4?[{id:'r0',from:d(200),to:d(176),place:'Сервисный центр Sony',note:'Не заряжался'}]:[],createdAt:Date.now()-i*1000}));
+}
+
+/* ================= маршруты и переходы ================= */
+let route='safe',filter='all',query='',lastId=null;
+function readHash(){const h=location.hash.slice(1);route=h||'safe';}
+function go(r,dir){
+  if(location.hash.slice(1)!==r)history.pushState(null,'','#'+r);
+  route=r;transition(dir);
+}
+function transition(dir){
+  const doc=document.documentElement;
+  if(!document.startViewTransition||reduced){render();return}
+  doc.classList.toggle('vt-back',dir==='back');
+  const t=document.startViewTransition(()=>render());
+  t.finished.finally(()=>doc.classList.remove('vt-back'));
+}
+addEventListener('popstate',()=>{const was=route;readHash();transition(route.startsWith('item-')?'fwd':'back')});
+
+/* ================= рендер ================= */
+const view=$('#view');
+let prevRoute=null,listScroll=0;
+function render(){
+  if(prevRoute!==route){if(prevRoute==='safe')listScroll=scrollY;}
+
+  document.querySelectorAll('[data-go]').forEach(b=>{const on=b.dataset.go===route||(route.startsWith('item-')&&b.dataset.go==='safe');b.toggleAttribute('aria-current',false);if(on)b.setAttribute('aria-current','page')});
+  const all=items.map(compute);
+  const soon=all.filter(x=>x.status==='soon').length;
+  $('#badge').hidden=!soon;$('#badge').textContent=soon;$('#dot').hidden=!soon;
+  if(route.startsWith('item-')){const it=all.find(x=>x.id===route.slice(5));if(it){view.innerHTML=detail(it);fixScroll();requestAnimationFrame(()=>{const fg=view.querySelector('circle.fg');if(fg)fg.style.strokeDashoffset=fg.dataset.to});return}route='safe'}
+  view.innerHTML=route==='timeline'?timeline(all):route==='settings'?settingsView():safe(all);
+  fixScroll();
+}
+function fixScroll(){if(prevRoute!==route){scrollTo(0,route==='safe'&&prevRoute&&prevRoute.startsWith('item-')?listScroll:0)}prevRoute=route}
+const brandM='<div class="brand-m"><svg><use href="#logo"/></svg>warrantly</div>';
+
+function ticket(x){
+  const big=x.status==='ret'?x.rLeft:x.status==='gone'?'—':x.left;
+  const unit=x.status==='ret'?`${plural(x.rLeft,['день','дня','дней'])} на возврат`:x.status==='gone'?'гарантия истекла':`${plural(x.left,['день','дня','дней'])} гарантии`;
+  const cls=x.status==='soon'?'soon':x.status==='gone'?'gone':'';
+  const vt=x.id===lastId?` style="view-transition-name:t-${esc(x.id)}"`:'';
+  return `<button class="ticket ${cls}" data-open="${esc(x.id)}"${vt} aria-label="${esc(x.name)}, ${typeof big==='number'?big+' '+unit:unit}">
+    <div class="t-body">
+      <div class="t-cat"><svg><use href="#c-${esc(x.category in CATS?x.category:'other')}"/></svg>${esc(CATS[x.category]||CATS.other)}</div>
+      <div class="t-name">${esc(x.name)}</div>
+      <div class="t-meta">${esc(x.store||'Магазин не указан')}, ${esc(human(x.p))}</div>
+      <div class="t-price num" style="font-size:16px">${rub(x.price)}</div>
+      ${x.warrantyMonths?`<div class="t-bar"><i style="width:${(x.frac*100).toFixed(1)}%"></i></div>`:''}
+      ${x.activeRepair?`<span class="ret repair">в ремонте: ${x.repairDays} из 45 дн.</span>`:x.rLeft>=0&&x.status!=='ret'?`<span class="ret">возврат: ${x.rLeft} дн.</span>`:''}
+      ${x.photos&&x.photos[0]&&!x.activeRepair&&!(x.rLeft>=0&&x.status!=='ret')?`<img class="thumb" src="${x.photos[0]}" alt="">`:''}
+    </div>
+    <div class="t-stub"><span class="num">${big}</span><small>${unit}</small></div>
+  </button>`;
+}
+
+function safe(all){
+  const active=all.filter(x=>x.status!=='gone');
+  const sum=active.reduce((s,x)=>s+(+x.price||0),0);
+  const soonList=all.filter(x=>x.status==='soon').sort((a,b)=>a.left-b.left);
+  const rets=all.filter(x=>x.rLeft>=0&&x.rLeft<=3);
+  const q=query.trim().toLowerCase();
+  let list=all.filter(x=>filter==='all'||(filter==='ok'&&(x.status==='ok'||x.status==='ret'))||x.status===filter)
+    .filter(x=>!q||[x.name,x.store,x.serial,x.notes,CATS[x.category]].join(' ').toLowerCase().includes(q));
+  const s=settings.sort;
+  list.sort((a,b)=>s==='new'?b.p-a.p:s==='price'?b.price-a.price:(a.status==='gone')-(b.status==='gone')||(a.status==='ret'?a.rLeft:a.left)-(b.status==='ret'?b.rLeft:b.left));
+  const count=k=>all.filter(x=>k==='all'||(k==='ok'&&(x.status==='ok'||x.status==='ret'))||x.status===k).length;
+  const seg=[['all','Все'],['ok','Действуют'],['soon','Скоро'],['gone','Истекли']].map(([k,l])=>`<button aria-pressed="${filter===k}" data-filter="${k}">${l} <span class="num" style="font-size:12px;opacity:.6">${count(k)}</span></button>`).join('');
+  const alert=soonList.length?`<button class="alert" data-open="${esc(soonList[0].id)}"><svg><use href="#i-bell"/></svg><span>Через <b class="num">${soonList[0].left}</b> ${plural(soonList[0].left,['день','дня','дней'])} закончится гарантия на <b>${esc(soonList[0].name)}</b>. Проверьте, всё ли работает${soonList.length>1?`, и ещё ${soonList.length-1} ${plural(soonList.length-1,['чек','чека','чеков'])} на подходе`:''}.</span></button>`
+    :rets.length?`<button class="alert" data-open="${esc(rets[0].id)}"><svg><use href="#i-bell"/></svg><span>Осталось <b class="num">${rets[0].rLeft}</b> ${plural(rets[0].rLeft,['день','дня','дней'])}, чтобы вернуть <b>${esc(rets[0].name)}</b> без объяснения причин.</span></button>`:'';
+  const body=!items.length?`<div class="empty"><svg viewBox="0 0 120 120"><use href="#logo"/></svg><h2>Здесь будут ваши чеки</h2><p>Сфотографируйте чек и укажите срок гарантии — мы напомним, когда он будет подходить к концу.</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn primary" data-act="new"><svg><use href="#i-plus"/></svg>Добавить первый чек</button><button class="btn" data-act="demo">Посмотреть на примере</button></div></div>`
+    :!list.length?`<div class="empty"><h2>Ничего не нашлось</h2><p>Попробуйте другое слово: название, магазин или серийный номер.</p><button class="btn" data-act="reset-filter">Показать все чеки</button></div>`
+    :`<div class="list enter">${list.map(ticket).join('')}</div>`;
+  return `${brandM}<div class="head"><div><h1>Мои чеки</h1><p>${items.length?`${all.length} ${plural(all.length,['покупка','покупки','покупок'])}, ${active.length} под гарантией.`:'Чеки, гарантии и сроки возврата в одном месте.'}</p></div>
+    ${items.length?`<div class="total"><span class="num">${rub(sum)}</span><span>сейчас под защитой гарантии</span></div>`:''}</div>
+    ${alert}
+    ${items.length?`<div class="tools"><label class="search"><span class="sr">Поиск</span><svg><use href="#i-search"/></svg><input id="q" type="search" placeholder="Название, магазин, серийный номер" value="${esc(query)}" autocomplete="off"></label>
+    <div class="seg" role="group" aria-label="Фильтр">${seg}</div>
+    <label><span class="sr">Сортировка</span><select class="sort" id="sort"><option value="left"${s==='left'?' selected':''}>Сначала срочные</option><option value="new"${s==='new'?' selected':''}>Сначала новые</option><option value="price"${s==='price'?' selected':''}>Сначала дорогие</option></select></label></div>`:''}
+    ${body}`;
+}
+
+function timeline(all){
+  const evs=[];
+  all.forEach(x=>{if(x.warrantyMonths)evs.push({x,d:x.wEnd,k:'w'});if(x.returnDays)evs.push({x,d:x.rEnd,k:'r'})});
+  const t=today();
+  const fut=evs.filter(e=>e.d>=t).sort((a,b)=>a.d-b.d);
+  const past=evs.filter(e=>e.d<t).sort((a,b)=>b.d-a.d).slice(0,6);
+  const group=arr=>{const m=new Map();arr.forEach(e=>{const k=e.d.getFullYear()+'-'+e.d.getMonth();if(!m.has(k))m.set(k,[]);m.get(k).push(e)});return [...m.values()]};
+  const ev=e=>{const l=diff(t,e.d);const pill=l<0?'<span class="pill g">прошёл</span>':e.k==='r'?`<span class="pill r">возврат</span>`:l<=settings.remind?`<span class="pill s">через ${l} дн.</span>`:'<span class="pill w">гарантия</span>';
+    return `<button class="ev" data-open="${esc(e.x.id)}"><div class="day">${e.d.getDate()}<small>${['вс','пн','вт','ср','чт','пт','сб'][e.d.getDay()]}</small></div><div><b>${esc(e.x.name)}</b><span>${e.k==='r'?'Последний день возврата':'Конец гарантии'}, ${esc(e.x.store||'')}</span></div>${pill}</button>`};
+  const block=(g,i)=>{const d=g[0].d;const now=d.getMonth()===t.getMonth()&&d.getFullYear()===t.getFullYear();return `<section class="month${now?' now':''}"><h2>${MONTHS[d.getMonth()][0].toUpperCase()+MONTHS[d.getMonth()].slice(1)}<small>${d.getFullYear()}${now?', сейчас':''}</small></h2><div>${g.map(ev).join('')}</div></section>`};
+  return `${brandM}<div class="head"><div><h1>Сроки</h1><p>Когда заканчиваются гарантии и окна возврата. Добавьте их в календарь телефона — тогда напоминание придёт, даже если приложение закрыто.</p></div>
+  ${fut.length?`<button class="btn" data-act="ics-all"><svg><use href="#i-cal"/></svg>Всё в календарь</button>`:''}</div>
+  ${fut.length?`<div class="enter">${group(fut).map(block).join('')}</div>`:`<div class="empty"><h2>Впереди сроков нет</h2><p>Когда вы добавите покупку с гарантией, её срок появится здесь.</p><button class="btn primary" data-act="new">Добавить чек</button></div>`}
+  ${past.length?`<h2 style="font-size:18px;margin:34px 0 12px;color:var(--mute)">Недавно закончились</h2>${past.map(ev).join('')}`:''}`;
+}
+
+function detail(x){
+  lastId=x.id;
+  const cls=x.status==='soon'?'soon':x.status==='gone'?'gone':'';
+  const C=2*Math.PI*70;
+  const remain=x.warrantyMonths?Math.max(0,1-x.frac):0;
+  const big=x.status==='gone'?'0':x.status==='ret'?x.rLeft:x.left;
+  const lab=x.status==='ret'?'дней на возврат':x.status==='gone'?'гарантия истекла':plural(x.left,['день','дня','дней'])+' гарантии';
+  return `<button class="back" data-back><svg><use href="#i-back"/></svg>Все чеки</button>
+  <div class="dgrid enter">
+      <div class="card d-hero ${cls}" style="view-transition-name:t-${esc(x.id)}">
+        <div><div class="t-cat"><svg><use href="#c-${esc(x.category in CATS?x.category:'other')}"/></svg>${esc(CATS[x.category]||CATS.other)}</div>
+        <h1>${esc(x.name)}</h1><div class="num" style="font-size:22px">${rub(x.price)}</div></div>
+        <div class="gauge" role="img" aria-label="${big} ${lab}"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="70" fill="none" stroke="var(--paper2)" stroke-width="12"/><circle class="fg" cx="80" cy="80" r="70" fill="none" stroke="var(--c)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-to="${C*(1-(x.status==='ret'?Math.max(0,x.rLeft/(x.returnDays||1)):remain))}"/></svg>
+        <div class="c"><span class="num">${big}</span><small>${lab}</small></div></div>
+        <div class="deadlines" style="grid-column:1/-1">
+          <div class="dl${!x.warrantyMonths||x.left<0?' off':''}"><span>Гарантия ${x.warrantyMonths?term(+x.warrantyMonths):'не указана'}</span><b>${x.warrantyMonths?'до '+human(x.wEnd):'—'}</b>${x.ext&&x.warrantyMonths?`<small>+${x.ext} ${plural(x.ext,['день','дня','дней'])} за время ремонта</small>`:''}</div>
+          <div class="dl${!x.returnDays||x.rLeft<0?' off':''}"><span>Возврат без причины</span><b>${x.returnDays?'до '+human(x.rEnd):'не предусмотрен'}</b></div>
+        </div>
+      </div>
+      ${repairsCard(x)}
+      <div class="card ph"><h3 class="sec-title">Чек и документы</h3><div class="photos">${(x.photos||[]).map((p,i)=>`<button data-photo="${i}" aria-label="Открыть фото ${i+1}"><img src="${p}" alt=""></button>`).join('')}<button class="addp" data-act="add-photo">+ фото</button></div></div>
+      <div class="card rw"><dl class="rows">
+        <dt>Магазин</dt><dd>${esc(x.store||'—')}</dd>
+        <dt>Дата покупки</dt><dd>${esc(human(x.p))}</dd>
+        <dt>Серийный номер</dt><dd>${esc(x.serial||'—')}</dd>
+        <dt>Заметки</dt><dd>${esc(x.notes||'—')}</dd>
+      </dl></div>
+      <div class="card side"><h3>Если товар сломался</h3>
+        <div class="law">${x.status==='gone'?'<p>Гарантия закончилась, но если с покупки прошло меньше двух лет и недостаток был у товара изначально, продавец всё ещё обязан его устранить — это нужно доказать экспертизой (ст. 19 Закона «О защите прав потребителей»).</p>':'<p>Пока действует гарантия, вы вправе потребовать <b>бесплатный ремонт, замену, скидку или возврат денег</b> (ст. 18 Закона «О защите прав потребителей»). Для технически сложных товаров замена и возврат доступны в первые 15 дней или при существенном недостатке.</p><p>Ремонт по гарантии не может длиться больше 45 дней.</p>'}<p style="font-size:13px">Это справка, а не юридическая консультация.</p></div>
+        <div class="actions"><button class="btn primary wide" data-act="claim"><svg><use href="#i-doc"/></svg>Составить претензию</button>
+        <button class="btn" data-act="ics"><svg><use href="#i-cal"/></svg>В календарь</button>
+        <button class="btn" data-act="edit"><svg><use href="#i-edit"/></svg>Изменить</button>
+        <button class="btn" data-act="print"><svg><use href="#i-doc"/></svg>Печать / PDF</button>
+        <button class="btn" data-act="share"><svg><use href="#i-copy"/></svg>${navigator.share?'Поделиться':'Скопировать'}</button>
+        <button class="btn danger wide" data-act="delete"><svg><use href="#i-trash"/></svg>Удалить чек</button></div>
+      </div>
+  </div>`;
+}
+
+function repairsCard(x){
+  const a=x.activeRepair,done=(x.repairs||[]).filter(r=>r.to);
+  let now='';
+  if(a){const d=x.repairDays,late=d>45;
+    now=`<div class="rp-now${late?' late':''}"><p>Сдан ${esc(human(parse(a.from)))}${a.place?' в «'+esc(a.place)+'»':''}${a.note?'. '+esc(a.note):''}</p>
+    <span class="num">${d}</span> из 45 ${plural(45,['дня','дней','дней'])}<div class="rp-bar"><i style="width:${Math.min(100,d/45*100).toFixed(1)}%"></i></div>
+    <p>${late?'Срок ремонта по закону прошёл. Можно потребовать возврат денег и неустойку 1% цены за каждый день просрочки — составьте претензию.':`Продавец обязан устранить недостаток не позднее ${esc(human(addDays(parse(a.from),45)))}. Гарантия продлевается на всё время ремонта.`}</p>
+    <button class="btn primary" data-act="repair-end">Забрал из ремонта</button></div>`}
+  return `<div class="card rp"><div class="rp-head"><h3 class="sec-title">Ремонты</h3>${a?'':'<button class="btn" data-act="repair-start">Сдал в ремонт</button>'}</div>${now}
+  ${done.length?`<ul class="rp-list">${done.map(r=>`<li><div>${esc(human(parse(r.from)))} — ${esc(human(parse(r.to)))}<br><span>${esc([r.place,r.note].filter(Boolean).join(', ')||'Без заметок')}</span></div><b>+${diff(parse(r.from),parse(r.to))} дн.</b></li>`).join('')}</ul>`:a?'':'<p class="rp-empty">Если товар уйдёт в ремонт, отметьте это здесь. Приложение посчитает 45 дней, положенные продавцу, и продлит гарантию на время ремонта.</p>'}</div>`;
+}
+function repairHTML(){return `<header><h2 id="sheet-title">Сдаю в ремонт</h2><button class="icon-btn" data-act="close" aria-label="Закрыть"><svg><use href="#i-x"/></svg></button></header>
+  <form class="body" id="rform" novalidate>
+  <div class="f" style="margin-top:0"><label for="rd">Дата сдачи</label><input id="rd" type="date" name="from" value="${iso(today())}" max="${iso(today())}"></div>
+  <div class="f"><label for="rpl">Куда сдали</label><input id="rpl" name="place" placeholder="Магазин или сервисный центр" autocomplete="off"></div>
+  <div class="f"><label for="rno">Что сломалось</label><textarea id="rno" name="note" placeholder="Например, не включается"></textarea><span class="hint">Сохраните квитанцию о приёме в ремонт: сфотографируйте её и добавьте к чеку.</span></div>
+  </form><footer><button class="btn ghost" data-act="close">Отмена</button><button class="btn primary" data-act="repair-save">Сохранить</button></footer>`}
+
+const SITE='https://ant1kk11.github.io/warrantly/';
+let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(route==='settings')render()});
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone||!!window.Capacitor||/Electron/.test(navigator.userAgent);
+function installCard(){
+  if(standalone())return '';
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  return `<div class="card"><h2>Установить приложение</h2><p>${ios?'На iPhone: нажмите «Поделиться» внизу Safari и выберите «На экран „Домой“». Приложение откроется без адресной строки и будет работать без интернета.':'Поставьте Warrantly как отдельное приложение: со значком, в своём окне и без интернета.'}</p>
+  <div class="btns">${installEvt?'<button class="btn primary" data-act="install">Установить</button>':''}<a class="btn" href="${SITE}#download" target="_blank" rel="noopener">Версии для Windows, macOS, Linux и Android</a></div></div>`;
+}
+function settingsView(){
+  const r=settings.remind,p=settings.profile;
+  const perm=('Notification' in window)?Notification.permission:'unsupported';
+  return `${brandM}<div class="head"><div><h1>Настройки</h1><p>Напоминания, данные для претензий и резервная копия.</p></div></div>
+  <div class="set enter">
+    <div class="card"><h2>Напоминать заранее</h2><p>За сколько дней до конца гарантии чек переходит в «Скоро» и приходит уведомление.</p>
+      <div class="chips" role="group">${[3,7,14,30].map(d=>`<button aria-pressed="${r===d}" data-remind="${d}">за ${d} ${plural(d,['день','дня','дней'])}</button>`).join('')}</div>
+      <div class="btns" style="margin-top:16px"><button class="btn" data-act="notify"><svg><use href="#i-bell"/></svg>${perm==='granted'?'Уведомления включены — проверить':'Включить уведомления'}</button></div>
+    </div>
+    <div class="card"><h2>Ваши данные для претензии</h2><p>Подставляются в текст претензии. Хранятся только на этом устройстве.</p>
+      <div class="f" style="margin-top:0"><label for="pf">ФИО</label><input id="pf" data-prof="fio" value="${esc(p.fio)}" autocomplete="name"></div>
+      <div class="f"><label for="pa">Адрес</label><input id="pa" data-prof="addr" value="${esc(p.addr)}" autocomplete="street-address"></div>
+      <div class="f"><label for="pp">Телефон</label><input id="pp" data-prof="phone" value="${esc(p.phone)}" inputmode="tel" autocomplete="tel"></div>
+    </div>
+    <div class="card"><h2>Код-пароль</h2><p>Приложение будет спрашивать 4-значный код при открытии и после минуты в фоне.</p>
+      <div class="btns">${settings.pinHash?'<button class="btn" data-act="pin-set">Сменить код</button><button class="btn danger" data-act="pin-off">Отключить код</button>':'<button class="btn" data-act="pin-set">Установить код</button>'}</div></div>
+    ${installCard()}
+    <div class="card"><h2>Оформление</h2><p>По умолчанию повторяет тему системы.</p>
+      <div class="chips" role="group">${[['auto','Как в системе'],['light','Светлая'],['dark','Тёмная']].map(([k,l])=>`<button aria-pressed="${settings.theme===k}" data-theme-set="${k}">${l}</button>`).join('')}</div></div>
+    <div class="card"><h2>Резервная копия</h2><p>Файл со всеми чеками и фото. Перенесите его на другое устройство и загрузите там.</p>
+      <div class="btns"><button class="btn" data-act="export">Сохранить копию</button><button class="btn" data-act="import">Загрузить копию</button><button class="btn" data-act="demo">Добавить примеры</button><button class="btn danger" data-act="wipe">Удалить все данные</button></div></div>
+  </div>`;
+}
+
+/* ================= форма добавления ================= */
+const sheet=$('#sheet'),scrim=$('#scrim');
+let draft=null,sheetMode='form';
+function openSheet(html){sheet.innerHTML=html;scrim.classList.add('on');sheet.classList.add('on');setTimeout(()=>{const f=sheet.querySelector('[autofocus]');f&&matchMedia('(min-width:861px)').matches&&f.focus()},350)}
+function closeSheet(){sheet.classList.remove('on');scrim.classList.remove('on');draft=null}
+function formHTML(){
+  const d=draft;
+  return `<header><h2 id="sheet-title">${d.id?'Изменить чек':'Новый чек'}</h2><button class="icon-btn" data-act="close" aria-label="Закрыть"><svg><use href="#i-x"/></svg></button></header>
+  <form class="body" id="form" novalidate>
+    <div class="drop" id="drop"><svg><use href="#i-cam"/></svg><div>Сфотографируйте чек или перетащите сюда снимок</div><button type="button" class="btn" data-act="pick">Выбрать фото</button>
+    ${d.qr?'<div class="qrnote">✓ Данные взяты из QR-кода чека</div>':'<div class="hint" style="font-size:13px">Если на фото виден QR-код, дата и сумма заполнятся сами</div>'}<div class="prev">${d.photos.map((p,i)=>`<div><img src="${p}" alt=""><button type="button" data-rmphoto="${i}" aria-label="Убрать фото">×</button></div>`).join('')}</div></div>
+    <div class="f"><label for="fn">Что купили</label><input id="fn" name="name" value="${esc(d.name)}" placeholder="Например, стиральная машина LG" required autofocus autocomplete="off"></div>
+    <div class="two"><div class="f"><label for="fs">Магазин</label><input id="fs" name="store" value="${esc(d.store)}" list="stores" autocomplete="off"></div>
+    <div class="f"><label for="fp">Цена, ₽</label><input id="fp" name="price" value="${esc(d.price)}" inputmode="decimal"></div></div>
+    <datalist id="stores">${[...new Set(items.map(i=>i.store).filter(Boolean))].map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
+    <div class="f"><label for="fd">Дата покупки</label><input id="fd" type="date" name="purchaseDate" value="${esc(d.purchaseDate)}" max="${iso(today())}"></div>
+    <div class="f"><label>Категория</label><div class="chips" role="group">${Object.entries(CATS).map(([k,l])=>`<button type="button" aria-pressed="${d.category===k}" data-cat="${k}"><svg><use href="#c-${k}"/></svg>${l}</button>`).join('')}</div></div>
+    <div class="f"><label>Гарантия</label><div class="chips" role="group">${PRESETS.map(([m,l])=>`<button type="button" aria-pressed="${+d.warrantyMonths===m}" data-war="${m}">${l}</button>`).join('')}<input aria-label="Свой срок в месяцах" name="warrantyMonths" value="${esc(d.warrantyMonths)}" inputmode="numeric" style="width:110px;min-height:40px;border-radius:20px" placeholder="мес."></div>
+      <span class="hint">Указан в чеке, гарантийном талоне или на сайте магазина.</span></div>
+    <div class="f"><label>Можно вернуть без причины</label><div class="chips" role="group">${[[0,'Нельзя'],[7,'7 дней'],[14,'14 дней'],[30,'30 дней']].map(([n,l])=>`<button type="button" aria-pressed="${+d.returnDays===n}" data-ret="${n}">${l}</button>`).join('')}</div>
+      <span class="hint">По закону — 14 дней для большинства непродовольственных товаров. Техника, мебель и бытовая химия в перечень не входят.</span></div>
+    <div class="f"><label for="fsn">Серийный номер</label><input id="fsn" name="serial" value="${esc(d.serial)}" autocomplete="off"></div>
+    <div class="f"><label for="fno">Заметки</label><textarea id="fno" name="notes">${esc(d.notes)}</textarea></div>
+  </form>
+  <footer><button class="btn ghost" data-act="close">Отмена</button><button class="btn primary" data-act="save">${d.id?'Сохранить':'Сохранить чек'}</button></footer>`;
+}
+function newDraft(){return {id:null,name:'',store:'',price:'',purchaseDate:iso(today()),category:'tech',warrantyMonths:12,returnDays:0,serial:'',notes:'',photos:[]}}
+function syncDraft(){const f=$('#form');if(!f||!draft)return;['name','store','price','purchaseDate','serial','notes','warrantyMonths'].forEach(k=>{if(f.elements[k])draft[k]=f.elements[k].value})}
+function rerenderForm(){const sc=sheet.querySelector('.body')?.scrollTop||0;sheet.innerHTML=formHTML();sheet.querySelector('.body').scrollTop=sc;bindDrop()}
+function bindDrop(){const d=$('#drop');if(!d)return;['dragenter','dragover'].forEach(e=>d.addEventListener(e,ev=>{ev.preventDefault();d.classList.add('over')}));['dragleave','drop'].forEach(e=>d.addEventListener(e,ev=>{ev.preventDefault();d.classList.remove('over')}));d.addEventListener('drop',ev=>addFiles(ev.dataTransfer.files))}
+
+function shrink(file){return new Promise(res=>{if(!file.type.startsWith('image/')){const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(file);return}
+  const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.82))};img.onerror=()=>res(null);img.src=url})}
+let photoTarget='draft';
+let jsqrP=null;
+function loadJsQR(){if(window.jsQR)return Promise.resolve(window.jsQR);if(!jsqrP)jsqrP=new Promise(res=>{const tryS=(src,next)=>{const sc=document.createElement('script');sc.src=src;sc.onload=()=>window.jsQR?res(window.jsQR):next();sc.onerror=next;document.head.append(sc)};tryS('vendor/jsQR.js',()=>tryS('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js',()=>res(null)))});return jsqrP}
+async function scanQR(file){
+  try{
+    const bmp=await createImageBitmap(file);
+    if('BarcodeDetector' in window){try{const r=await new BarcodeDetector({formats:['qr_code']}).detect(bmp);if(r[0])return r[0].rawValue}catch{}}
+    const jsQR=await loadJsQR();if(!jsQR)return null;
+    for(const max of [1400,900,2000]){const k=Math.min(1,max/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bmp,0,0,c.width,c.height);const d=g.getImageData(0,0,c.width,c.height);const r=jsQR(d.data,c.width,c.height,{inversionAttempts:'attemptBoth'});if(r&&r.data)return r.data}
+  }catch{}
+  return null;
+}
+// QR российского кассового чека: t=20261114T1530&s=40630.00&fn=...&i=...&fp=...&n=1
+function parseReceiptQR(str){
+  if(!str||!/(^|[?&])t=\d{8}T\d{4}/.test(str))return null;
+  const q=new URLSearchParams(str.includes('?')?str.split('?')[1]:str);
+  const t=q.get('t')||'',sum=parseFloat(q.get('s'));
+  const date=`${t.slice(0,4)}-${t.slice(4,6)}-${t.slice(6,8)}`;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
+  return {date,sum:isFinite(sum)?sum:null,fn:q.get('fn'),fd:q.get('i')};
+}
+async function addFiles(files){
+  const arr=[...files].filter(f=>f.type.startsWith('image/'));
+  if(!arr.length){toast('Поддерживаются только изображения');return}
+  const out=(await Promise.all(arr.map(shrink))).filter(Boolean);
+  if(photoTarget==='item'&&route.startsWith('item-')){const it=items.find(i=>i.id===route.slice(5));it.photos=[...(it.photos||[]),...out];await store.put(it);render();toast('Фото добавлено');return}
+  if(!draft){draft=newDraft();openSheet(formHTML());bindDrop()}
+  syncDraft();draft.photos.push(...out);rerenderForm();
+  for(const f of arr){const qr=parseReceiptQR(await scanQR(f));if(qr&&draft){syncDraft();draft.purchaseDate=qr.date;if(qr.sum!=null&&!parseFloat(draft.price))draft.price=String(qr.sum);if(qr.fd&&!draft.notes.includes('ФД'))draft.notes=(draft.notes?draft.notes+'\n':'')+`ФН ${qr.fn||'—'}, ФД ${qr.fd}`;draft.qr=true;rerenderForm();toast('Дата и сумма заполнены по QR-коду чека');break}}
+}
+
+async function save(){
+  syncDraft();const d=draft;const n=$('#fn');
+  if(!d.name.trim()){n.setAttribute('aria-invalid','true');n.focus();toast('Напишите, что вы купили');return}
+  const it={...d,name:d.name.trim(),store:d.store.trim(),price:parseFloat(String(d.price).replace(/\s/g,'').replace(',','.'))||0,warrantyMonths:Math.max(0,parseInt(d.warrantyMonths)||0),returnDays:+d.returnDays||0,id:d.id||uid(),createdAt:d.createdAt||Date.now()};
+  const i=items.findIndex(x=>x.id===it.id);if(i>=0)items[i]=it;else items.unshift(it);
+  delete it.qr;it.repairs=it.repairs||[];
+  await store.put(it);closeSheet();lastId=it.id;stampFx();scheduleNative();
+  if(i>=0)render();else go('item-'+it.id);
+}
+function stampFx(){if(reduced){toast('Чек сохранён');return}const el=document.createElement('div');el.className='stampfx';el.innerHTML='<svg viewBox="0 0 200 200"><use href="#seal"/></svg>';document.body.append(el);setTimeout(()=>el.remove(),950)}
+
+/* ================= претензия ================= */
+function claimHTML(x,demand='repair',defect=''){
+  const p=settings.profile;
+  const txt=`Руководителю ${x.store||'магазина'}
+от ${p.fio||'_______________'}
+адрес: ${p.addr||'_______________'}
+тел.: ${p.phone||'_______________'}
+
+ПРЕТЕНЗИЯ
+
+${human(x.p)} я приобрёл(а) в вашем магазине товар «${x.name}»${x.serial?`, серийный номер ${x.serial}`:''}, стоимостью ${new Intl.NumberFormat('ru-RU').format(x.price)} руб., что подтверждается кассовым чеком.${x.warrantyMonths?` Гарантийный срок на товар составляет ${term(+x.warrantyMonths)} и истекает ${human(x.wEnd)}.`:''}
+
+В процессе эксплуатации в товаре обнаружен недостаток: ${defect||'_______________'}.
+
+На основании ст. 18 Закона РФ «О защите прав потребителей» прошу ${DEMANDS[demand]}.
+
+В случае отказа удовлетворить требование в добровольном порядке я буду вынужден(а) обратиться в суд с требованием о взыскании неустойки, компенсации морального вреда и штрафа в размере 50% от присуждённой суммы (ст. 13, 15, 23 Закона).
+
+Ответ прошу направить по указанному адресу или сообщить по телефону.
+
+Приложение: копия кассового чека.
+
+${human(today())}            ____________ / ${p.fio||'_______________'}`;
+  return {txt,html:`<header><h2 id="sheet-title">Претензия продавцу</h2><button class="icon-btn" data-act="close" aria-label="Закрыть"><svg><use href="#i-x"/></svg></button></header>
+  <div class="body"><div class="f" style="margin-top:0"><label>Что требуете</label><div class="chips" role="group">${Object.entries(DEMAND_LABEL).filter(([k])=>k!=='late'||(x.repairDays>45)||(x.repairs||[]).some(r=>r.to&&diff(parse(r.from),parse(r.to))>45)).map(([k,l])=>`<button type="button" aria-pressed="${demand===k}" data-demand="${k}">${l}</button>`).join('')}</div></div>
+  <div class="f"><label for="defect">Что сломалось</label><textarea id="defect" placeholder="Например, не включается, на экране полосы">${esc(defect)}</textarea></div>
+  ${!p.fio?'<p class="hint" style="font-size:14px;color:var(--mute);margin:12px 0 0">Добавьте ФИО и адрес в настройках — они подставятся автоматически.</p>':''}
+  <div class="letter" id="letter">${esc(txt)}</div></div>
+  <footer><button class="btn" data-act="dl-claim">Скачать .txt</button><button class="btn primary" data-act="copy-claim"><svg><use href="#i-copy"/></svg>Скопировать</button></footer>`};
+}
+let claimState=null;
+function openClaim(x){claimState={x,demand:x.repairDays>45?'late':'repair',defect:x.activeRepair?.note||''};openSheet(claimHTML(x,claimState.demand,claimState.defect).html);return;openSheet(claimHTML(x).html)}
+function refreshClaim(){const {x,demand,defect}=claimState;$('#letter').textContent=claimHTML(x,demand,defect).txt;sheet.querySelectorAll('[data-demand]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.demand===demand))}
+
+/* ================= календарь, экспорт ================= */
+function ics(list){
+  const st=d=>iso(d).replace(/-/g,'');
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Warrantly//RU','CALSCALE:GREGORIAN'];
+  list.forEach(x=>{const ev=(d,title)=>{if(d<today())return;lines.push('BEGIN:VEVENT','UID:'+x.id+'-'+st(d)+'@warrantly','DTSTAMP:'+st(today())+'T000000Z','DTSTART;VALUE=DATE:'+st(d),'DTEND;VALUE=DATE:'+st(addDays(d,1)),'SUMMARY:'+title.replace(/[,;]/g,'\\$&'),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+title.replace(/[,;]/g,'\\$&'),'TRIGGER:-P'+settings.remind+'D','END:VALARM','END:VEVENT')};
+    if(x.warrantyMonths)ev(x.wEnd,'Конец гарантии: '+x.name);if(x.returnDays)ev(x.rEnd,'Последний день возврата: '+x.name)});
+  lines.push('END:VCALENDAR');return lines.join('\r\n');
+}
+let dlCap=null;try{window.claude&&window.claude.use&&window.claude.use('downloads').then(d=>dlCap=d).catch(()=>{})}catch{}
+async function download(name,text,type){
+  if(dlCap){try{await dlCap.save({filename:name,data:text});toast('Файл сохранён: '+name)}catch{copy(text,'Файл не сохранён — текст скопирован')}return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Файл сохранён: '+name)}
+  catch{copy(text,'Скачивание недоступно — текст скопирован')}
+}
+async function copy(text,msg='Скопировано'){try{await navigator.clipboard.writeText(text);toast(msg)}catch{toast('Не получилось скопировать')}}
+
+/* ================= уведомления ================= */
+async function checkReminders(quiet){
+  const all=items.map(compute);const hits=[];
+  all.forEach(x=>{
+    if(x.status==='soon'){const k=x.id+':w:'+settings.remind;if(!settings.notified[k]){settings.notified[k]=1;hits.push(`Гарантия на «${x.name}» закончится через ${x.left} ${plural(x.left,['день','дня','дней'])}`)}}
+    if(x.rLeft>=0&&x.rLeft<=2){const k=x.id+':r';if(!settings.notified[k]){settings.notified[k]=1;hits.push(`Осталось ${x.rLeft} дн., чтобы вернуть «${x.name}»`)}}
+  });
+  if(!hits.length)return;saveSettings();
+  try{if(Notification.permission==='granted'){hits.forEach(h=>new Notification('Warrantly',{body:h,icon:'icons/icon-192.png'}));return}}catch{}
+  if(!quiet)toast(hits[0]);
+}
+
+/* ================= уведомления в мобильной версии ================= */
+const LN=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;
+async function scheduleNative(ask){
+  const ln=LN();if(!ln)return false;
+  try{
+    let perm=await ln.checkPermissions();
+    if(perm.display!=='granted'){if(!ask)return false;perm=await ln.requestPermissions();if(perm.display!=='granted')return false}
+    const pend=await ln.getPending();if(pend.notifications.length)await ln.cancel({notifications:pend.notifications.map(n=>({id:n.id}))});
+    const list=[],now=new Date();let id=1;
+    const add=(d,title,body)=>{const at=new Date(d);at.setHours(10,0,0,0);if(at>now&&list.length<60)list.push({id:id++,title,body,schedule:{at,allowWhileIdle:true}})};
+    items.map(compute).forEach(x=>{
+      if(x.warrantyMonths){add(addDays(x.wEnd,-settings.remind),'Скоро закончится гарантия',`«${x.name}»: осталось ${settings.remind} ${plural(settings.remind,['день','дня','дней'])}. Проверьте, всё ли работает.`);add(addDays(x.wEnd,-1),'Завтра заканчивается гарантия',`«${x.name}»`)}
+      if(x.returnDays)add(addDays(x.rEnd,-1),'Завтра последний день возврата',`«${x.name}» можно вернуть без объяснения причин`);
+      if(x.activeRepair)add(addDays(parse(x.activeRepair.from),45),'Срок ремонта истёк',`«${x.name}»: продавец не уложился в 45 дней`);
+    });
+    if(list.length)await ln.schedule({notifications:list});
+    return true;
+  }catch{return false}
+}
+
+/* ================= код-пароль ================= */
+const lock=$('#lock');let pinMode=null,pinBuf='',pinFirst='',hiddenAt=0;
+lock.querySelector('.pad').innerHTML=[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<button class="blank" tabindex="-1" aria-hidden="true"></button>':`<button data-pin="${k}" class="${k==='⌫'?'bk':''}" aria-label="${k==='⌫'?'Стереть':k}">${k}</button>`).join('');
+async function hash(v){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('warrantly:'+v));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{let h=7;for(const c of 'warrantly:'+v)h=(h*31+c.charCodeAt(0))>>>0;return 'x'+h}}
+function showLock(mode){pinMode=mode;pinBuf='';pinFirst='';const t={unlock:['Введите код',''],set1:['Придумайте код','4 цифры. Его нельзя восстановить — запомните.'],set2:['Повторите код','']}[mode];
+  $('#lockTitle').textContent=t[0];$('#lockSub').textContent=t[1];$('#pinForgot').hidden=mode!=='unlock';$('#pinCancel').hidden=mode==='unlock';drawDots();lock.classList.add('on')}
+function drawDots(){$('#dots').querySelectorAll('i').forEach((d,i)=>d.classList.toggle('f',i<pinBuf.length))}
+function pinErr(msg){const d=$('#dots');d.classList.remove('err');void d.offsetWidth;d.classList.add('err');if(msg)$('#lockSub').textContent=msg;pinBuf='';setTimeout(drawDots,250);try{navigator.vibrate&&navigator.vibrate(80)}catch{}}
+async function pinKey(k){
+  if(k==='⌫'){pinBuf=pinBuf.slice(0,-1);drawDots();return}
+  if(pinBuf.length>=4)return;pinBuf+=k;drawDots();if(pinBuf.length<4)return;
+  const v=pinBuf;
+  if(pinMode==='unlock'){if(await hash(v)===settings.pinHash){lock.classList.remove('on');pinMode=null}else pinErr('Неверный код')}
+  else if(pinMode==='set1'){pinFirst=v;pinMode='set2';pinBuf='';$('#lockTitle').textContent='Повторите код';$('#lockSub').textContent='';setTimeout(drawDots,150)}
+  else if(pinMode==='set2'){if(v===pinFirst){settings.pinHash=await hash(v);saveSettings();lock.classList.remove('on');pinMode=null;render();toast('Код-пароль установлен')}else{pinMode='set1';$('#lockTitle').textContent='Придумайте код';pinErr('Коды не совпали, попробуйте ещё раз')}}
+}
+lock.addEventListener('click',e=>{const b=e.target.closest('[data-pin]');if(b)pinKey(b.dataset.pin)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(settings.pinHash&&!pinMode&&Date.now()-hiddenAt>60000)showLock('unlock')});
+
+/* ================= печать ================= */
+function printPack(x){
+  const rows=[['Товар',x.name],['Магазин',x.store||'—'],['Дата покупки',human(x.p)],['Цена',rub(x.price)],['Серийный номер',x.serial||'—'],['Гарантия',x.warrantyMonths?`${term(+x.warrantyMonths)}, до ${human(x.wEnd)}`:'—'],['Ремонты',(x.repairs||[]).map(r=>`${human(parse(r.from))} — ${r.to?human(parse(r.to)):'сейчас'}${r.place?', '+r.place:''}`).join('; ')||'—'],['Заметки',x.notes||'—']];
+  const claim=claimHTML(x,x.repairDays>45?'late':'repair',x.activeRepair?.note||'').txt;
+  $('#print').innerHTML=`<h1>${esc(x.name)}</h1><div>Сведения о покупке, Warrantly, ${esc(human(today()))}</div><table>${rows.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table><pre>${esc(claim)}</pre>${(x.photos||[]).map(p=>`<img src="${p}" alt="">`).join('')}`;
+  setTimeout(()=>{try{window.print()}catch{toast('Печать недоступна в этом окне')}},60);
+}
+
+/* ================= мелочи ================= */
+let toastT,undoFn=null;
+function toast(msg,action,fn){const t=$('#toast');t.querySelector('span').textContent=msg;const b=t.querySelector('button');b.hidden=!action;b.textContent=action||'';undoFn=fn||null;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),action?5000:2600)}
+function ask(title,text,okLabel,fn){const d=$('#dialog');d.innerHTML=`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="row"><button class="btn" data-dlg="0">Отмена</button><button class="btn primary" style="background:var(--gone);border-color:var(--gone)" data-dlg="1">${esc(okLabel)}</button></div>`;d.classList.add('on');scrim.classList.add('on');d._fn=fn;d.querySelector('[data-dlg="0"]').focus()}
+function closeDlg(){const d=$('#dialog');d.classList.remove('on');if(!sheet.classList.contains('on'))scrim.classList.remove('on')}
+function applyTheme(){const r=document.documentElement;if(settings.theme==='auto')r.removeAttribute('data-theme');else r.dataset.theme=settings.theme}
+const current=()=>items.find(i=>i.id===route.slice(5));
+
+/* ================= события ================= */
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button,a');if(!t)return;
+  if(t.dataset.go){go(t.dataset.go);return}
+  if(t.dataset.open){const id=t.dataset.open;lastId=id;t.style.viewTransitionName='t-'+id;go('item-'+id,'fwd');return}
+  if(t.hasAttribute('data-back')){go('safe','back');return}
+  if(t.dataset.filter){filter=t.dataset.filter;render();return}
+  if(t.dataset.cat){syncDraft();draft.category=t.dataset.cat;rerenderForm();return}
+  if(t.dataset.war!=null){syncDraft();draft.warrantyMonths=+t.dataset.war;rerenderForm();return}
+  if(t.dataset.ret!=null){syncDraft();draft.returnDays=+t.dataset.ret;rerenderForm();return}
+  if(t.dataset.rmphoto!=null){syncDraft();draft.photos.splice(+t.dataset.rmphoto,1);rerenderForm();return}
+  if(t.dataset.photo!=null){const lb=$('#lightbox');lb.querySelector('img').src=current().photos[+t.dataset.photo];lb.classList.add('on');return}
+  if(t.dataset.demand){claimState.demand=t.dataset.demand;refreshClaim();return}
+  if(t.dataset.remind){settings.remind=+t.dataset.remind;saveSettings();render();checkReminders();scheduleNative();return}
+  if(t.dataset.themeSet){settings.theme=t.dataset.themeSet;saveSettings();applyTheme();render();return}
+  if(t.dataset.dlg!=null){const d=$('#dialog');closeDlg();if(t.dataset.dlg==='1'&&d._fn)d._fn();return}
+  if(t===$('#toast button')){undoFn&&undoFn();$('#toast').classList.remove('on');return}
+  const a=t.dataset.act;if(!a)return;
+  const x=route.startsWith('item-')?compute(current()):null;
+  switch(a){
+    case 'new':draft=newDraft();openSheet(formHTML());bindDrop();break;
+    case 'close':closeSheet();break;
+    case 'pick':photoTarget='draft';$('#file').click();break;
+    case 'add-photo':photoTarget='item';$('#file').click();break;
+    case 'save':save();break;
+    case 'edit':{const it=current();draft={...it,photos:[...(it.photos||[])]};openSheet(formHTML());bindDrop();break}
+    case 'delete':{const it=current();ask('Удалить чек?',`«${it.name}» и его фото исчезнут из приложения.`,'Удалить',async()=>{
+      const card=view.querySelector('.d-hero');card&&!reduced&&card.classList.add('tearing');
+      setTimeout(async()=>{items=items.filter(i=>i.id!==it.id);await store.del(it.id);lastId=null;go('safe','back');scheduleNative();toast('Чек удалён','Вернуть',async()=>{items.unshift(it);await store.put(it);render()})},reduced?0:480)});break}
+    case 'claim':openClaim(x);break;
+    case 'copy-claim':copy($('#letter').textContent,'Претензия скопирована');break;
+    case 'dl-claim':download('Претензия — '+claimState.x.name.slice(0,40)+'.txt',$('#letter').textContent,'text/plain;charset=utf-8');break;
+    case 'ics':download('warrantly-'+x.id+'.ics',ics([x]),'text/calendar');break;
+    case 'ics-all':download('warrantly-сроки.ics',ics(items.map(compute)),'text/calendar');break;
+    case 'repair-start':openSheet(repairHTML());break;
+    case 'repair-save':{const f=$('#rform');const it=current();it.repairs=[...(it.repairs||[]),{id:uid(),from:f.elements.from.value||iso(today()),to:null,place:f.elements.place.value.trim(),note:f.elements.note.value.trim()}];await store.put(it);closeSheet();render();scheduleNative();toast('Отмечено: товар в ремонте');break}
+    case 'repair-end':{const it=current();const r=it.repairs.find(r=>!r.to);r.to=iso(today());await store.put(it);render();scheduleNative();toast(`Гарантия продлена на ${Math.max(0,diff(parse(r.from),today()))} дн.`,'Отменить',async()=>{r.to=null;await store.put(it);render()});break}
+    case 'print':printPack(x);break;
+    case 'share':{const text=`${x.name}\nМагазин: ${x.store||'—'}\nКуплено: ${human(x.p)}\nЦена: ${rub(x.price)}\nСерийный номер: ${x.serial||'—'}\nГарантия: ${x.warrantyMonths?'до '+human(x.wEnd):'нет'}`;
+      if(navigator.share){try{let files=[];if(x.photos&&x.photos[0]&&navigator.canShare){const b=await (await fetch(x.photos[0])).blob();const f=new File([b],'чек.jpg',{type:b.type});if(navigator.canShare({files:[f]}))files=[f]}await navigator.share(files.length?{title:x.name,text,files}:{title:x.name,text})}catch(err){if(err&&err.name!=='AbortError')copy(text,'Сведения о покупке скопированы')}}else copy(text,'Сведения о покупке скопированы');break}
+    case 'pin-set':showLock('set1');break;
+    case 'pin-cancel':lock.classList.remove('on');pinMode=null;break;
+    case 'pin-off':ask('Отключить код-пароль?','Приложение перестанет спрашивать код при открытии.','Отключить',()=>{delete settings.pinHash;saveSettings();render();toast('Код-пароль отключён')});break;
+    case 'pin-forgot':ask('Сбросить код?','Код нельзя восстановить. Сброс удалит все чеки и фото с этого устройства.','Удалить данные',async()=>{await store.clear();items=[];delete settings.pinHash;saveSettings();lock.classList.remove('on');pinMode=null;go('safe');toast('Данные удалены, код сброшен')});break;
+    case 'install':if(installEvt){installEvt.prompt();installEvt=null;render()}break;
+    case 'copy-info':copy(`${x.name}\nМагазин: ${x.store||'—'}\nКуплено: ${human(x.p)}\nЦена: ${rub(x.price)}\nСерийный номер: ${x.serial||'—'}\nГарантия: ${x.warrantyMonths?'до '+human(x.wEnd):'нет'}`,'Сведения о покупке скопированы');break;
+    case 'demo':{const d=demo().filter(n=>!items.some(i=>i.id===n.id));items=[...d,...items];for(const it of d)await store.put(it);go('safe');toast(d.length?'Добавлены примеры покупок':'Примеры уже добавлены');break}
+    case 'reset-filter':filter='all';query='';render();break;
+    case 'focus-search':if(route!=='safe'){go('safe');setTimeout(()=>$('#q')?.focus(),400)}else $('#q')?.focus();break;
+    case 'close-lightbox':$('#lightbox').classList.remove('on');break;
+    case 'notify':{if(LN()){toast(await scheduleNative(true)?'Напоминания включены':'Разрешите уведомления в настройках телефона');break}try{const p=await Notification.requestPermission();if(p==='granted'){new Notification('Warrantly',{body:'Готово: напомним о сроках гарантии заранее'});render()}else toast('Уведомления запрещены — их можно разрешить в настройках системы')}catch{toast('Это окно не поддерживает уведомления. Добавьте сроки в календарь в разделе «Сроки»')}break}
+    case 'export':download('warrantly-копия-'+iso(today())+'.json',JSON.stringify({app:'warrantly',v:1,items},null,1),'application/json');break;
+    case 'import':$('#importFile').click();break;
+    case 'wipe':ask('Удалить все данные?','Все чеки и фото будут стёрты с этого устройства. Сначала сохраните копию, если она может понадобиться.','Удалить всё',async()=>{await store.clear();items=[];settings.notified={};saveSettings();go('safe');toast('Все данные удалены')});break;
+  }
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){query=e.target.value;const pos=e.target.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(pos,pos)}
+  if(e.target.dataset.prof){settings.profile[e.target.dataset.prof]=e.target.value;saveSettings()}
+  if(e.target.id==='defect'){claimState.defect=e.target.value;refreshClaim()}
+  if(e.target.name==='warrantyMonths'){syncDraft();sheet.querySelectorAll('[data-war]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.war===+e.target.value&&e.target.value!==''))}
+  if(e.target.id==='fn')e.target.removeAttribute('aria-invalid');
+});
+document.addEventListener('change',e=>{if(e.target.id==='sort'){settings.sort=e.target.value;saveSettings();render()}});
+$('#file').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+$('#importFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const data=JSON.parse(await f.text());const arr=Array.isArray(data)?data:data.items;if(!Array.isArray(arr))throw 0;let n=0;for(const it of arr){if(!it||!it.id||!it.name)continue;const clean={...it,photos:(it.photos||[]).filter(p=>typeof p==='string'&&p.startsWith('data:image/'))};const i=items.findIndex(x=>x.id===clean.id);if(i>=0)items[i]=clean;else items.push(clean);await store.put(clean);n++}go('safe');toast(`Загружено чеков: ${n}`)}catch{toast('Это не файл копии Warrantly')}});
+scrim.addEventListener('click',()=>{if($('#dialog').classList.contains('on'))closeDlg();else closeSheet()});
+$('#lightbox').addEventListener('click',e=>{if(e.target.tagName!=='IMG')$('#lightbox').classList.remove('on')});
+document.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])];if(f.length&&f.some(x=>x.type.startsWith('image/'))){e.preventDefault();photoTarget=route.startsWith('item-')&&!draft?'item':'draft';addFiles(f)}});
+document.addEventListener('keydown',e=>{
+  if(pinMode){if(/^\d$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('⌫');else if(e.key==='Escape'&&pinMode!=='unlock'){lock.classList.remove('on');pinMode=null}return}
+  if(e.key==='Escape'){if($('#lightbox').classList.contains('on'))$('#lightbox').classList.remove('on');else if($('#dialog').classList.contains('on'))closeDlg();else if(sheet.classList.contains('on'))closeSheet();else if(route.startsWith('item-'))go('safe','back');return}
+  if(sheet.classList.contains('on')&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'&&draft){save();return}
+  if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='n'||e.key==='т'){e.preventDefault();draft=newDraft();openSheet(formHTML());bindDrop()}
+  if(e.key==='/'){e.preventDefault();if(route!=='safe')go('safe');setTimeout(()=>$('#q')?.focus(),route==='safe'?0:400)}
+});
+// свайп вниз закрывает шторку на телефоне
+{let y0=null;sheet.addEventListener('touchstart',e=>{const b=sheet.querySelector('.body');if(e.touches[0].clientY-sheet.getBoundingClientRect().top<70||(b&&b.scrollTop===0))y0=e.touches[0].clientY},{passive:true});
+ sheet.addEventListener('touchmove',e=>{if(y0==null)return;const dy=e.touches[0].clientY-y0;if(dy>0&&matchMedia('(max-width:860px)').matches){sheet.style.transition='none';sheet.style.transform=`translateY(${dy}px)`}},{passive:true});
+ sheet.addEventListener('touchend',e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;sheet.style.transition='';sheet.style.transform='';y0=null;if(dy>120)closeSheet()})}
+
+/* ================= старт ================= */
+(async()=>{
+  applyTheme();readHash();
+  await openDB();
+  const got=await store.all();
+  if(got&&got.length)items=got.sort((a,b)=>b.createdAt-a.createdAt);
+  else if(!ls.get('seeded',false)){items=demo();ls.set('seeded',true);for(const it of items)await store.put(it)}
+  if(settings.pinHash&&!DEMO)showLock('unlock');
+  render();if(!DEMO){checkReminders(true);scheduleNative();setInterval(checkReminders,6*3600e3)}
+  if(!DEMO&&'serviceWorker' in navigator&&location.protocol.startsWith('http')){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}}
+})();
+}
+</script>
+</body>
+</html>

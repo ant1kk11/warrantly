@@ -1,36 +1,46 @@
 # Warrantly — чеки и гарантии
 
-Структура:
-- `logo/` — логотип: `mark.svg` (знак), `logo-full.svg` / `logo-full.png` (знак + надпись)
-- `app/` — само приложение (один общий код для ПК и телефона). Открывается в любом браузере: `app/index.html`
-- `desktop/` — настольная версия (Electron) для Windows / macOS / Linux
-- `mobile/` — мобильная версия (Capacitor) для Android / iOS
-- `site/` — сайт-визитка в виде презентации
+Хранит чеки и документы на покупки, считает дни до конца гарантии и напоминает о них заранее.
 
-## Запуск без сборки
-Откройте `app/index.html` в Chrome / Edge. Если выложить папку `app` на любой хостинг с https
-(GitHub Pages, Netlify), её можно установить как приложение: на телефоне «На экран Домой»,
-на ПК — значок установки в адресной строке. Работает офлайн.
+## Где открыть
 
-## ПК (Electron)
-Нужен Node.js 18+.
-    cd desktop
-    npm install
-    npm start              # запустить
-    npm run build:win      # собрать установщик .exe (в папку desktop/dist)
-    npm run build:mac      # .dmg (только на Mac)
-    npm run build:linux    # .AppImage
-Окно при закрытии сворачивается в трей, в меню трея можно включить автозапуск —
-тогда напоминания приходят, даже если окно не открыто.
+| | |
+|---|---|
+| Сайт | https://ant1kk11.github.io/warrantly/ |
+| Приложение в браузере (ПК, телефон, iPhone) | https://ant1kk11.github.io/warrantly/app/ |
+| Windows | [Warrantly-Setup.exe](https://github.com/ant1kk11/warrantly/releases/latest/download/Warrantly-Setup.exe) |
+| macOS | [Warrantly.dmg](https://github.com/ant1kk11/warrantly/releases/latest/download/Warrantly.dmg) |
+| Linux | [Warrantly.AppImage](https://github.com/ant1kk11/warrantly/releases/latest/download/Warrantly.AppImage) |
+| Android | [Warrantly.apk](https://github.com/ant1kk11/warrantly/releases/latest/download/Warrantly.apk) |
 
-## Телефон (Capacitor)
-Нужны Node.js 18+, Android Studio (для Android) или Xcode (для iPhone, только на Mac).
-    cd mobile
-    npm install
-    npx cap add android    # один раз
-    npm run android        # откроет проект в Android Studio → Run или Build APK
-    npx cap add ios        # один раз
-    npm run ios            # откроет проект в Xcode
+На iPhone откройте приложение в Safari → «Поделиться» → «На экран „Домой“».
 
-Горячие клавиши на ПК: N — новый чек, / — поиск, Esc — назад, Ctrl+Enter — сохранить,
-Ctrl+V — вставить фото чека из буфера обмена.
+## Как устроен проект
+
+- `index.html` — сайт-презентация
+- `app/` — приложение (один код для всех устройств), работает и без интернета
+- `desktop/` — оболочка Electron для Windows, macOS и Linux (трей, автозапуск)
+- `mobile/` — оболочка Capacitor для Android (уведомления о сроках)
+- `logo/` — логотип
+- `scripts/vendor.sh` — скачивает шрифты и библиотеку чтения QR-кодов для офлайн-режима
+- `.github/workflows/` — автоматическая публикация сайта и сборка установщиков при каждом изменении
+
+## Функции
+
+- Чеки-талоны с отрывным корешком: сколько дней гарантии или возврата осталось
+- Чтение QR-кода кассового чека: дата и сумма заполняются сами
+- Отдельный срок возврата (7, 14, 30 дней)
+- Журнал ремонтов: счётчик 45 дней и продление гарантии на время ремонта
+- Претензия продавцу по Закону о защите прав потребителей
+- Печать и PDF: сведения о покупке, претензия и фото чека одним файлом
+- Лента сроков по месяцам и экспорт в календарь (.ics)
+- Напоминания: системные уведомления на ПК и Android
+- Код-пароль, тёмная тема, поиск, фильтры, резервная копия
+
+## Сборка вручную
+
+Нужен Node.js 20.
+
+    bash scripts/vendor.sh
+    cd desktop && npm install && npm start      # запустить ПК-версию
+    cd desktop && npm run dist                  # собрать установщик

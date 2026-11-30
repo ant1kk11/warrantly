@@ -1,0 +1,9 @@
+{
+  "appId": "app.warrantly.mobile",
+  "appName": "Warrantly",
+  "webDir": "www",
+  "backgroundColor": "#E9EBE4",
+  "plugins": {
+    "LocalNotifications": {"iconColor": "#2B34D9"}
+  }
+}

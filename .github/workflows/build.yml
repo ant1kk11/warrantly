@@ -1,0 +1,112 @@
+name: Сборка приложений (Windows, macOS, Linux, Android)
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  desktop:
+    name: ПК — ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Шрифты и библиотеки
+        shell: bash
+        run: bash scripts/vendor.sh
+      - name: Сборка Electron
+        shell: bash
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npm install --no-audit --no-fund
+          npm run dist
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}
+          path: |
+            desktop/dist/Warrantly-Setup.exe
+            desktop/dist/Warrantly.dmg
+            desktop/dist/Warrantly.AppImage
+          if-no-files-found: error
+
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Шрифты и библиотеки
+        run: bash scripts/vendor.sh
+      - name: Проект Android
+        working-directory: mobile
+        run: |
+          npm install --no-audit --no-fund
+          npm run prepare-app
+          npx cap add android
+          npx @capacitor/assets generate --android \
+            --iconBackgroundColor '#2B34D9' --iconBackgroundColorDark '#2B34D9' \
+            --splashBackgroundColor '#E9EBE4' --splashBackgroundColorDark '#0D0F2B' || echo "Иконки не сгенерированы, используются стандартные"
+          npx cap sync android
+          # разрешения на уведомления о сроках гарантии
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          for perm in POST_NOTIFICATIONS SCHEDULE_EXACT_ALARM RECEIVE_BOOT_COMPLETED; do
+            grep -q "permission.$perm" "$MANIFEST" || sed -i "s#</manifest>#    <uses-permission android:name=\"android.permission.$perm\" />\n</manifest>#" "$MANIFEST"
+          done
+      - name: Сборка APK
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Warrantly.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: Warrantly.apk
+          if-no-files-found: error
+
+  release:
+    name: Публикация в Releases
+    needs: [desktop, android]
+    if: ${{ always() && (needs.desktop.result == 'success' || needs.android.result == 'success') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - run: ls -la out
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Warrantly 1.0.${{ github.run_number }}
+          make_latest: 'true'
+          files: out/*
+          body: |
+            Готовые версии Warrantly.
+
+            - **Windows** — Warrantly-Setup.exe
+            - **macOS** — Warrantly.dmg (при первом запуске: правая кнопка по значку → «Открыть»)
+            - **Linux** — Warrantly.AppImage (сделайте файл исполняемым и запустите)
+            - **Android** — Warrantly.apk (разрешите установку из этого источника)
+            - **iPhone и браузер** — https://ant1kk11.github.io/warrantly/app/

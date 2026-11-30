@@ -1,0 +1,10 @@
+node_modules/
+desktop/app/
+desktop/dist/
+mobile/www/
+mobile/android/
+mobile/ios/
+app/vendor/*.js
+app/fonts/onest/
+app/fonts/unbounded/
+_site/

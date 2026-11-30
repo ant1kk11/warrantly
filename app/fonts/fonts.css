@@ -1,0 +1,10 @@
+/* Локальные шрифты для работы без интернета.
+   Файлы onest/ и unbounded/ кладёт сюда автосборка (scripts/vendor.sh).
+   Если их нет, приложение берёт шрифты из Google Fonts. */
+@import url("onest/400.css");
+@import url("onest/500.css");
+@import url("onest/600.css");
+@import url("onest/700.css");
+@import url("unbounded/500.css");
+@import url("unbounded/600.css");
+@import url("unbounded/700.css");
