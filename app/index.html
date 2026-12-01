@@ -683,6 +683,48 @@ i.w{background:var(--stamp)}i.r{border:1.5px solid var(--stamp);width:7px;height
 .pill.rep{background:var(--gone);color:#fff}
 @media (max-width:980px){.cal-wrap{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:520px){.cd{aspect-ratio:1/1;border-radius:10px;font-size:14px;min-height:40px}.cal-g{gap:3px}.cal .card,.cal{padding:16px}}
+
+/* ================= v2.3 ================= */
+.how li{padding:0;display:block}
+.how li::before{z-index:1;pointer-events:none}
+.how button{display:grid;gap:8px;align-content:start;width:100%;height:100%;border:0;background:none;text-align:left;padding:20px;border-radius:18px;cursor:pointer}
+.how button:hover{background:color-mix(in srgb,var(--stamp) 6%,transparent)}
+.how em{font-style:normal;font-weight:600;font-size:14px;color:var(--stamp);margin-top:4px}
+.thumb.cover{width:56px;height:56px;border-radius:12px}
+.tools .vseg{width:auto}.vseg button{padding:0 10px}.vseg svg{width:20px;height:20px;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+.gcard{display:flex;flex-direction:column;border:0;padding:0;background:var(--paper);border-radius:var(--r);overflow:hidden;text-align:left;box-shadow:var(--shadow);transition:transform .2s}
+.gcard:hover{transform:translateY(-2px)}
+.g-img{aspect-ratio:4/3;background:var(--paper2);display:grid;place-items:center;overflow:hidden}
+.g-img img{width:100%;height:100%;object-fit:cover}
+.g-img svg{width:44px;height:44px;color:var(--mute)}
+.gcard.gone .g-img img{filter:grayscale(.8);opacity:.7}
+.g-b{display:grid;gap:2px;padding:12px 14px 14px}
+.g-b b{font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.g-b small{font-size:13px;color:var(--mute)}
+.g-f{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.g-f .num{font-family:var(--body);font-weight:600;font-size:14px}
+.d-cover{display:block;border:0;padding:0;background:none;margin-bottom:12px}
+.d-cover img{width:96px;height:96px;object-fit:cover;border-radius:16px;display:block}
+.retc{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--paper2)}
+.retc.off{opacity:.6}
+.retc h4{margin:0 0 6px;font-size:15px}
+.retc ul{margin:0;padding-left:1.2em;display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.retc .warn{margin:10px 0 0;font-size:14px;font-weight:600;color:var(--gone)}
+.disc{margin:16px 0 0;font-size:13px;color:var(--mute);border-top:1px dashed var(--line);padding-top:12px}
+.tips{text-align:left;font-size:13px;color:var(--mute);background:var(--paper);border-radius:10px;padding:10px 12px;width:100%;max-width:420px}
+.tips b{color:var(--ink);font-weight:600}
+.tips ul{margin:4px 0 0;padding-left:1.2em;display:grid;gap:2px}
+.pwarn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;background:color-mix(in srgb,var(--gone) 12%,var(--paper));color:var(--ink);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:500}
+.cover-row{display:flex;align-items:center;gap:12px}
+.cover-row img{width:64px;height:64px;object-fit:cover;border-radius:12px}
+.cover-row .btn svg{width:18px;height:18px}
+select.unset{color:var(--mute)}
+select[aria-invalid=true]{border-color:var(--gone) !important}
+.alinks{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin-top:4px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
+@media (max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.g-b{padding:10px 12px 12px}.g-f{flex-direction:column;align-items:flex-start;gap:4px}}
+.code-in{font-family:var(--display) !important;font-size:26px !important;letter-spacing:.3em;text-align:center}
 </style>
 </head>
 <body>
@@ -711,7 +753,7 @@ i.w{background:var(--stamp)}i.r{border:1.5px solid var(--stamp);width:7px;height
   <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="c-wear" viewBox="0 0 24 24"><path d="M3 17l3-9 4 2 3-4 2 1-1 5 6 2v3Z"/></symbol>
   <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="c-other" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9Z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
   </g>
-  <symbol id="seal" viewBox="0 0 200 200"><defs><path id="ring" d="M100 100m-70 0a70 70 0 1 1 140 0a70 70 0 1 1-140 0"/></defs><g fill="none" stroke="currentColor"><circle cx="100" cy="100" r="92" stroke-width="7"/><circle cx="100" cy="100" r="52" stroke-width="3"/></g><text font-family="Unbounded,Arial Black,sans-serif" font-weight="700" font-size="17" letter-spacing="3" fill="currentColor"><textPath href="#ring">WARRANTLY ✦ ЧЕК СОХРАНЁН ✦ ГАРАНТИЯ ПОД ЗАЩИТОЙ ✦</textPath></text><path d="M78 101l15 15 30-32" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="seal" viewBox="0 0 200 200"><defs><path id="ring" d="M100 100m-70 0a70 70 0 1 1 140 0a70 70 0 1 1-140 0"/></defs><g fill="none" stroke="currentColor"><circle cx="100" cy="100" r="92" stroke-width="7"/><circle cx="100" cy="100" r="52" stroke-width="3"/></g><text font-family="Unbounded,Arial Black,sans-serif" font-weight="700" font-size="17" letter-spacing="3" fill="currentColor"><textPath href="#ring">WARRANTLY ✦ ЧЕК СОХРАНЁН ✦ СРОКИ ПОД КОНТРОЛЕМ ✦</textPath></text><path d="M78 101l15 15 30-32" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="i-stats" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
   <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></symbol>
   <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4Z"/><path d="M8 9.5h8M8 12.5h5"/></symbol>
@@ -725,6 +767,8 @@ i.w{background:var(--stamp)}i.r{border:1.5px solid var(--stamp);width:7px;height
   <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17A8.5 8.5 0 0 0 12 3.5Z" fill="currentColor"/></symbol>
   <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="i-out" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10"/></symbol>
   <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="i-in" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l4 4-4 4M14 12H3"/></symbol>
+  <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="i-rows" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></symbol>
+  <symbol fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></symbol>
 </svg>
 
 <div class="shell">
@@ -743,6 +787,7 @@ i.w{background:var(--stamp)}i.r{border:1.5px solid var(--stamp);width:7px;height
 <div class="pad"></div><button class="link" data-act="pin-forgot" id="pinForgot"></button><button class="link" data-act="pin-cancel" id="pinCancel" hidden></button></div>
 <div id="print" aria-hidden="true"></div>
 <input type="file" id="file" accept="image/*,application/pdf" multiple hidden>
+<input type="file" id="coverFile" accept="image/*" capture="environment" hidden>
 <input type="file" id="docFile" accept="application/pdf,image/*" hidden>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 

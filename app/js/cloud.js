@@ -36,6 +36,8 @@ window.Cloud = (() => {
     },
     async onAuth(cb) { const c = await load(); if (c) c.auth.onAuthStateChange((ev, s) => cb(ev, s)); },
     async signUp(email, password, name) { const c = await need(); return ok(await c.auth.signUp({ email, password, options: { data: { name }, emailRedirectTo: C.appUrl } })); },
+    async sendCode(email, name, create) { const c = await need(); return ok(await c.auth.signInWithOtp({ email, options: { shouldCreateUser: !!create, data: name ? { name } : undefined, emailRedirectTo: C.appUrl } })); },
+    async verifyCode(email, token) { const c = await need(); return ok(await c.auth.verifyOtp({ email, token, type: 'email' })); },
     async signIn(email, password) { const c = await need(); return ok(await c.auth.signInWithPassword({ email, password })); },
     async signOut() { const c = await load(); if (c) { try { await c.auth.signOut(); } catch {} } },
     async reset(email) { const c = await need(); return ok(await c.auth.resetPasswordForEmail(email, { redirectTo: C.appUrl })); },
